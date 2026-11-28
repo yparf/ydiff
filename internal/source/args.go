@@ -8,7 +8,7 @@ import (
 
 // EmptyTree is the SHA of git's empty tree. It is used as the before side of
 // a new worktree.
-const EmptyTree = "4b825dc642cb6eb9a060e54bf8d69288fbe4904"
+const EmptyTree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 // Spec is one parsed <dir>:<before>:<after> argument.
 type Spec struct {
