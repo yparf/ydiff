@@ -73,8 +73,7 @@ type Model struct {
 	ready         bool
 	resizeSeq     int
 
-	warnings []string
-	notice   string
+	notice string
 }
 
 func NewModel(worktrees []*source.Worktree, svc *render.Service) *Model {
@@ -83,11 +82,6 @@ func NewModel(worktrees []*source.Worktree, svc *render.Service) *Model {
 		roots:     tree.Build(worktrees),
 		svc:       svc,
 		viewed:    tree.Viewed{},
-	}
-	for _, wt := range worktrees {
-		if wt.Missing {
-			m.warnings = append(m.warnings, "skipped: "+wt.Label+" (missing)")
-		}
 	}
 	m.rows = tree.Flatten(m.roots, "")
 	if files := m.listFiles(); len(files) > 0 {
@@ -388,7 +382,7 @@ func (m *Model) setFold(next func(expanded bool) bool) tea.Cmd {
 }
 
 func (m *Model) scrollSidebarToCursor() {
-	h := m.getBodyHeight() + 1
+	h := m.getBodyHeight()
 	if h <= 0 {
 		return
 	}
@@ -449,6 +443,17 @@ func (m *Model) toggleViewed() tea.Cmd {
 		return m.goToFile(next)
 	}
 	return nil
+}
+
+// countRepos returns the number of worktrees that exist.
+func (m *Model) countRepos() int {
+	count := 0
+	for _, r := range m.roots {
+		if !r.Worktree.Missing {
+			count++
+		}
+	}
+	return count
 }
 
 func (m *Model) countViewed() int {

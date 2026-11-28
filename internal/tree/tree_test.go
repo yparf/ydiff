@@ -108,17 +108,18 @@ func TestBuild(t *testing.T) {
 		}
 	})
 
-	t.Run("skips missing worktrees", func(t *testing.T) {
+	t.Run("keeps missing worktrees as empty repo rows in order", func(t *testing.T) {
 		// Arrange
-		wt := makeWorktree("gone")
-		wt.Missing = true
+		gone := makeWorktree("gone")
+		gone.Missing = true
+		wts := []*source.Worktree{makeWorktree("a", "x.go"), gone, makeWorktree("b", "y.go")}
 
 		// Act
-		roots := Build([]*source.Worktree{wt})
+		roots := Build(wts)
 
 		// Assert
-		if len(roots) != 0 {
-			t.Fatalf("got %d roots, want 0", len(roots))
+		if len(roots) != 3 || roots[1].Name != "gone" || len(roots[1].Children) != 0 {
+			t.Fatalf("got %d roots, middle %q with %d children", len(roots), roots[1].Name, len(roots[1].Children))
 		}
 	})
 }

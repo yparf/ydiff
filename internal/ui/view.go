@@ -52,24 +52,41 @@ func (m *Model) View() string {
 
 // Sidebar.
 
+// viewSidebar draws the fixed header row and the tree below it.
 func (m *Model) viewSidebar(width, height int) []string {
 	lines := make([]string, height)
-	for i := range lines {
+	if height == 0 {
+		return lines
+	}
+	lines[0] = m.viewSidebarHeader(width)
+	rows := lines[1:]
+	for i := range rows {
 		idx := m.sideTop + i
 		if idx >= len(m.rows) {
-			lines[i] = strings.Repeat(" ", width)
+			rows[i] = strings.Repeat(" ", width)
 			continue
 		}
-		lines[i] = m.viewRow(m.rows[idx], width, idx == m.cursor)
+		rows[i] = m.viewRow(m.rows[idx], width, idx == m.cursor)
 	}
-	if len(m.rows) == 0 && height > 0 {
+	if len(m.rows) == 0 && len(rows) > 0 {
 		msg := "no changes"
 		if m.filter != "" {
 			msg = "no matches"
 		}
-		lines[0] = padRight(styleDim.Render(msg), width)
+		rows[0] = padRight(styleDim.Render(msg), width)
 	}
 	return lines
+}
+
+func (m *Model) viewSidebarHeader(width int) string {
+	files := len(tree.ListFiles(m.roots))
+	left := fmt.Sprintf("%d files · %d repos", files, m.countRepos())
+	right := fmt.Sprintf("✓ %d/%d", m.countViewed(), files)
+	gap := width - ansi.StringWidth(left) - ansi.StringWidth(right)
+	if gap < 1 {
+		return padRight(styleHeader.Render(ansi.Truncate(left, width, "…")), width)
+	}
+	return styleHeader.Render(left + strings.Repeat(" ", gap) + right)
 }
 
 func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
@@ -93,10 +110,14 @@ func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
 		if n.Worktree.IsNew {
 			name += " [new]"
 		}
-		if n.Worktree.Err != nil {
+		switch {
+		case n.Worktree.Missing:
+			prefix = "  "
+			suffix = "⚠ missing"
+		case n.Worktree.Err != nil:
 			prefix = "  "
 			suffix = "⚠ " + n.Worktree.Err.Error()
-		} else if len(n.Children) == 0 {
+		case len(n.Children) == 0:
 			suffix = "(no changes)"
 		}
 	default:
@@ -138,7 +159,7 @@ func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
 		b.WriteString(prefix)
 	}
 	switch {
-	case n.Kind == tree.NodeRepo && n.Worktree.Err != nil:
+	case n.Kind == tree.NodeRepo && (n.Worktree.Err != nil || n.Worktree.Missing):
 		b.WriteString(styleError.Render(name))
 	case n.Kind == tree.NodeRepo:
 		b.WriteString(styleHeader.Render(name))
@@ -277,24 +298,17 @@ func (m *Model) viewStatus() string {
 	if m.filtering {
 		return styleStatus.Render(padRight(ansi.Truncate("/"+m.filter+"█", m.width, ""), m.width))
 	}
-	files := tree.ListFiles(m.roots)
 	ws := "off"
 	if m.ignoreSpace {
 		ws = "on"
 	}
-	left := []string{
-		"[" + m.focus.String() + "]",
-		fmt.Sprintf("%d files in %d repos", len(files), len(m.roots)),
-		fmt.Sprintf("viewed %d/%d", m.countViewed(), len(files)),
-		"ws:" + ws,
-	}
+	left := []string{"[" + m.focus.String() + "]", "ws:" + ws}
 	if m.filter != "" {
 		left = append(left, "filter:"+m.filter)
 	}
 	if m.pending != "" {
 		left = append(left, m.pending)
 	}
-	left = append(left, m.warnings...)
 	if m.notice != "" {
 		left = append(left, m.notice)
 	}

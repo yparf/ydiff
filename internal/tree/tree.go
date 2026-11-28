@@ -39,13 +39,14 @@ func (n *Node) IsContainer() bool {
 	return n.Kind != NodeFile
 }
 
-// Build makes one repo node per worktree. Missing worktrees are left out.
-// Directory chains with a single child are compressed into one node, and
+// Build makes one repo node per worktree, in argument order. Missing
+// worktrees get an empty repo node. Directory chains with a single child are compressed into one node, and
 // noise files go into a collapsed group at the end of their worktree.
 func Build(worktrees []*source.Worktree) []*Node {
 	var roots []*Node
 	for _, wt := range worktrees {
 		if wt.Missing {
+			roots = append(roots, &Node{Kind: NodeRepo, Name: wt.Label, Worktree: wt})
 			continue
 		}
 		roots = append(roots, buildRepo(wt))

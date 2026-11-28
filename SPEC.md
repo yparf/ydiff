@@ -52,7 +52,7 @@ Collection runs for all worktrees in parallel, before the first frame is drawn.
 
 | Case | Behavior |
 |------|----------|
-| `dir` missing (worktree removed) | Skip it; warning in the status bar: `skipped: repo/wt (missing)`. |
+| `dir` missing (worktree removed) | Repo node shows `⚠ missing` in red, no children. Not counted in the repo total. |
 | SHA not found (e.g. pruned by gc) | Repo node shows `⚠ <git error>`, no children. |
 | Malformed argument | Exit with code 2 and a usage message before starting the UI. |
 
@@ -77,6 +77,7 @@ Collection runs for all worktrees in parallel, before the first frame is drawn.
 - Repo and directory rows show the summed `+N −M`.
 - Names wider than the sidebar are cut with `…`.
 - Width = 30% of the terminal, clamped to 24–60 columns.
+- A fixed header row above the tree shows `12 files · 3 repos` on the left and `✓ 3/12` (viewed) on the right.
 
 ### 3.2 Noise
 
@@ -91,7 +92,7 @@ Collection runs for all worktrees in parallel, before the first frame is drawn.
 - `v` toggles "viewed" on the current file and moves to the next file that isn't viewed.
 - Viewed files are dimmed and marked `✓`.
 - A directory or repo row whose files are all viewed is dimmed too.
-- The status bar shows `viewed 3/12`.
+- The sidebar header shows `✓ 3/12`.
 - Marks exist only in memory and are lost when the window closes.
 
 ### 3.4 Filter
@@ -202,7 +203,7 @@ Focus: sidebar (default) or diff pane.
 
 ## 7. Status bar
 
-`[SIDEBAR|DIFF]  12 files in 3 repos  viewed 3/12  ws:on  <warnings>`, with short key hints on the right side when space allows. The filter prompt replaces the whole bar.
+`[SIDEBAR|DIFF]  ws:on  <filter> <pending keys> <notice>`, with short key hints on the right side when space allows. The filter prompt replaces the whole bar.
 
 ## 8. Code layout
 
