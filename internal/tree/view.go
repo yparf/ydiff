@@ -3,7 +3,7 @@ package tree
 import (
 	"strings"
 
-	"github.com/yparf/compare/internal/source"
+	"github.com/yparf/ycompare/internal/source"
 )
 
 // Row is one visible sidebar row.

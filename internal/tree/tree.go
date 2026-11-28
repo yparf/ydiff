@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/yparf/compare/internal/source"
+	"github.com/yparf/ycompare/internal/source"
 )
 
 // NodeKind is the kind of a sidebar node.

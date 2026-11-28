@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/yparf/compare/internal/source"
+	"github.com/yparf/ycompare/internal/source"
 )
 
 const (

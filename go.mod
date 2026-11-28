@@ -1,4 +1,4 @@
-module github.com/yparf/compare
+module github.com/yparf/ycompare
 
 go 1.24.2
 
