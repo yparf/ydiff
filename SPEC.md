@@ -66,7 +66,7 @@ Collection runs for all worktrees in parallel, before the first frame is drawn.
       user.go              +30 −10  M
       auth.go ← login.go     +2 −2  R
       token.go                  +8  A
-  ▸ generated (3)              +12  M
+  ▸ generated                  +12  M
 
 ▾ ◆ web/feat-x                +120  A
   ...
@@ -87,7 +87,7 @@ Collection runs for all worktrees in parallel, before the first frame is drawn.
 
 `.gitignore` is already applied, since ignored files never reach the snapshot trees. Tracked noise comes from the repo's `.gitattributes`:
 
-- `linguist-generated`, `linguist-vendored` or `-diff` → the file goes into a `generated (N)` group at the end of its worktree.
+- `linguist-generated`, `linguist-vendored` or `-diff` → the file goes into a `generated` group at the end of its worktree.
 - The group is collapsed by default, and its rows are dimmed.
 - `-diff` files show `diff suppressed by .gitattributes` and are not sent to the renderer.
 

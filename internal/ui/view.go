@@ -121,7 +121,7 @@ func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
 		}
 	case tree.NodeGroup:
 		prefix = buildArrow(n)
-		name = fmt.Sprintf("%s (%d)", n.Name, tree.CountFiles(n))
+		name = n.Name
 	case tree.NodeRepo:
 		prefix = buildArrow(n)
 		if isBrokenRepo(n) {
