@@ -15,6 +15,7 @@ import (
 const (
 	resetSGR = "\x1b[m"
 	repoIcon = "◆"
+	warnIcon = "⚠"
 )
 
 var (
@@ -110,11 +111,13 @@ func (m *Model) renderPaneHeader(text string, width int, focused bool) string {
 func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
 	n := r.Node
 	indent := strings.Repeat("  ", r.Depth)
-	var prefix, name, suffix string
-	var prefixStyle lipgloss.Style
+	var prefix, name string
 	switch n.Kind {
 	case tree.NodeFile:
-		prefix, prefixStyle = buildStatusPrefix(n.File, m.viewed[n.File])
+		prefix = "  "
+		if m.viewed[n.File] {
+			prefix = "✓ "
+		}
 		name = n.Name
 		if n.File.Kind == source.KindRenamed {
 			name += " ← " + describeOldName(n.File)
@@ -124,78 +127,65 @@ func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
 		name = fmt.Sprintf("%s (%d)", n.Name, tree.CountFiles(n))
 	case tree.NodeRepo:
 		prefix = buildArrow(n)
-		name = n.Name
-		if n.Worktree.IsNew {
-			name += " [new]"
-		}
-		switch {
-		case n.Worktree.Missing:
+		if isBrokenRepo(n) {
 			prefix = "  "
-			suffix = "⚠ missing"
-		case n.Worktree.Err != nil:
-			prefix = "  "
-			suffix = "⚠ " + n.Worktree.Err.Error()
-		case len(n.Children) == 0:
-			suffix = "(no changes)"
 		}
 		prefix += repoIcon + " "
+		name = n.Name
+		if !isBrokenRepo(n) && len(n.Children) == 0 {
+			name += " (no changes)"
+		}
 	default:
 		prefix = buildArrow(n)
 		name = n.Name
 	}
+	letter, letterStyle := buildStatusLetter(n)
 	stats := buildStats(n)
-	dim := n.Noise || m.viewed.IsAllViewed(n)
-
+	sep := ""
+	if stats != "" {
+		sep = "  "
+	}
+	rightWidth := ansi.StringWidth(stats+sep) + 1
 	fixed := ansi.StringWidth(indent + prefix)
-	statsWidth := ansi.StringWidth(stats)
-	avail := width - fixed - statsWidth
-	if statsWidth > 0 {
-		avail--
-	}
-	if suffix != "" {
-		name += " " + suffix
-	}
-	name = ansi.Truncate(name, max(1, avail), "…")
-	gap := max(1, width-fixed-ansi.StringWidth(name)-statsWidth)
-	if statsWidth == 0 {
-		gap = max(0, width-fixed-ansi.StringWidth(name))
-	}
+	name = ansi.Truncate(name, max(1, width-fixed-rightWidth-1), "…")
+	gap := strings.Repeat(" ", max(1, width-fixed-ansi.StringWidth(name)-rightWidth))
+	dim := n.Noise || m.viewed.IsAllViewed(n)
 
 	if selected {
 		style := styleCursorBg
 		if m.focus == FocusSidebar {
 			style = styleCursor
 		}
-		plain := indent + prefix + name + strings.Repeat(" ", gap) + stats
+		plain := indent + prefix + name + gap + stats + sep + letter
 		return style.Render(padRight(ansi.Truncate(plain, width, ""), width))
+	}
+	if dim {
+		plain := indent + prefix + name + gap + stats + sep + letter
+		return styleDim.Render(padRight(ansi.Truncate(plain, width, ""), width))
 	}
 
 	var b strings.Builder
 	b.WriteString(indent)
-	if n.Kind == tree.NodeFile && !dim {
-		b.WriteString(prefixStyle.Render(prefix))
-	} else {
-		b.WriteString(prefix)
-	}
+	b.WriteString(prefix)
 	switch {
-	case n.Kind == tree.NodeRepo && (n.Worktree.Err != nil || n.Worktree.Missing):
+	case n.Kind == tree.NodeRepo && isBrokenRepo(n):
 		b.WriteString(styleError.Render(name))
 	case n.Kind == tree.NodeRepo:
 		b.WriteString(styleHeader.Render(name))
 	default:
 		b.WriteString(name)
 	}
-	b.WriteString(strings.Repeat(" ", gap))
-	if !dim {
-		b.WriteString(colorStats(n))
-	} else {
-		b.WriteString(stats)
-	}
-	line := padRight(ansi.Truncate(b.String(), width, ""), width)
-	if dim {
-		return styleDim.Render(ansi.Strip(line))
-	}
-	return line
+	b.WriteString(gap)
+	b.WriteString(colorStats(n))
+	b.WriteString(sep)
+	b.WriteString(letterStyle.Render(letter))
+	return padRight(ansi.Truncate(b.String(), width, ""), width)
+}
+
+// isBrokenRepo reports whether a repo row stands for a missing worktree or
+// one where git failed. Its details are shown in the diff pane.
+func isBrokenRepo(n *tree.Node) bool {
+	return n.Kind == tree.NodeRepo && (n.Worktree.Missing || n.Worktree.Err != nil)
 }
 
 func buildArrow(n *tree.Node) string {
@@ -205,23 +195,24 @@ func buildArrow(n *tree.Node) string {
 	return "▸ "
 }
 
-func buildStatusPrefix(f *source.ChangedFile, viewed bool) (string, lipgloss.Style) {
-	mark := " "
-	if viewed {
-		mark = "✓"
+// buildStatusLetter returns the one-column status of a row: the git status
+// of a file, the summed status of a container, or ⚠ for a broken repo.
+func buildStatusLetter(n *tree.Node) (string, lipgloss.Style) {
+	if isBrokenRepo(n) {
+		return warnIcon, styleError
 	}
-	var style lipgloss.Style
-	switch f.Status {
+	status := tree.GetStatus(n)
+	switch status {
+	case 0:
+		return " ", lipgloss.NewStyle()
 	case 'A':
-		style = styleAdded
+		return "A", styleAdded
 	case 'D':
-		style = styleDeleted
+		return "D", styleDeleted
 	case 'R', 'T':
-		style = styleRenamed
-	default:
-		style = styleModified
+		return string(status), styleRenamed
 	}
-	return string(f.Status) + mark + " ", style
+	return string(status), styleModified
 }
 
 func describeOldName(f *source.ChangedFile) string {
@@ -270,6 +261,9 @@ func (m *Model) viewDiff(width, height int) []string {
 	if height == 0 {
 		return lines
 	}
+	if m.brokenRepo != nil {
+		return m.viewBrokenRepo(lines, width)
+	}
 	n := m.diff.node
 	if n == nil {
 		lines[0] = m.renderPaneHeader("no file selected", width, m.focus == FocusDiff)
@@ -290,6 +284,28 @@ func (m *Model) viewDiff(width, height int) []string {
 			}
 			cut := ansi.Cut(m.diff.lines[idx], m.diff.x, m.diff.x+width)
 			body[i] = padRight(cut+resetSGR, width)
+		}
+	}
+	return lines
+}
+
+func (m *Model) viewBrokenRepo(lines []string, width int) []string {
+	wt := m.brokenRepo.Worktree
+	kind, msg := "error", ""
+	if wt.Missing {
+		kind, msg = "missing", "worktree not found: "+wt.Dir
+	} else {
+		msg = wt.Err.Error()
+	}
+	lines[0] = m.renderPaneHeader(repoIcon+" "+wt.Label+"  "+kind, width, m.focus == FocusDiff)
+	wrapped := strings.Split(lipgloss.NewStyle().Width(max(1, width-4)).Render(msg), "\n")
+	for i, l := range wrapped {
+		if i+1 >= len(lines) {
+			break
+		}
+		lines[i+1] = padRight(" "+styleError.Render(warnIcon)+" "+l, width)
+		if i > 0 {
+			lines[i+1] = padRight("   "+l, width)
 		}
 	}
 	return lines

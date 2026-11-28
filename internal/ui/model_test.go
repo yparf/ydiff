@@ -3,9 +3,11 @@ package ui
 import (
 	"context"
 	"reflect"
+	"strings"
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/egorparfenenko/cdiff/internal/render"
 	"github.com/egorparfenenko/cdiff/internal/source"
@@ -122,6 +124,21 @@ func TestModel(t *testing.T) {
 		want := []int{-1, 0, 1, -1, 2, 3}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v, want %v", got, want)
+		}
+	})
+
+	t.Run("shows the error of a missing worktree in the diff pane", func(t *testing.T) {
+		// Arrange
+		gone := &source.Worktree{Spec: source.Spec{Label: "gone", Dir: "/nope"}, Missing: true}
+		m := NewModel([]*source.Worktree{gone}, render.NewService(stubRenderer{}))
+		m.Update(tea.WindowSizeMsg{Width: 100, Height: 10})
+
+		// Act
+		view := ansi.Strip(m.View())
+
+		// Assert
+		if m.brokenRepo == nil || !strings.Contains(view, "worktree not found: /nope") {
+			t.Fatalf("got brokenRepo=%v, view:\n%s", m.brokenRepo, view)
 		}
 	})
 

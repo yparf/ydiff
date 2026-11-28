@@ -68,6 +68,9 @@ type Model struct {
 	helpTop     int
 
 	diff diffState
+	// brokenRepo is set while the cursor is on a missing or failed repo; the
+	// diff pane then shows its error instead of the last file.
+	brokenRepo *tree.Node
 
 	width, height int
 	ready         bool
@@ -516,6 +519,11 @@ func (m *Model) buildKey(n *tree.Node) render.CacheKey {
 // keeps its file when the cursor is on a directory.
 func (m *Model) followCursor() tea.Cmd {
 	n := m.getCursorNode()
+	m.brokenRepo = nil
+	if n != nil && isBrokenRepo(n) {
+		m.brokenRepo = n
+		return nil
+	}
 	if n == nil || n.Kind != tree.NodeFile || !m.ready {
 		return nil
 	}

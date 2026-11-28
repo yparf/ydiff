@@ -52,8 +52,8 @@ Collection runs for all worktrees in parallel, before the first frame is drawn.
 
 | Case | Behavior |
 |------|----------|
-| `dir` missing (worktree removed) | Repo node shows `⚠ missing` in red, no children. Not counted in the repo total. |
-| SHA not found (e.g. pruned by gc) | Repo node shows `⚠ <git error>`, no children. |
+| `dir` missing (worktree removed) | Repo node shows `⚠` in red, no children; the diff pane shows `worktree not found: <dir>`. Not counted in the repo total. |
+| SHA not found (e.g. pruned by gc) | Repo node shows `⚠` in red, no children; the diff pane shows the git error. |
 | Malformed argument | Exit with code 2 and a usage message before starting the UI. |
 
 ## 3. Sidebar
@@ -61,20 +61,24 @@ Collection runs for all worktrees in parallel, before the first frame is drawn.
 ### 3.1 Tree
 
 ```
-▾ ◆ api/main                  +40 −12
-  ▾ internal/handler
-    M  user.go                +30 −10
-    R  auth.go ← login.go      +2  −2
-    A  token.go                 +8
-▾ ◆ web/feat-x [new]           +120
+▾ ◆ api/main               +40 −12  M
+  ▾ internal/handler       +34 −12  M
+      user.go              +30 −10  M
+    ✓ auth.go ← login.go     +2 −2  R
+      token.go                  +8  A
+  ▸ ~ generated (3)            +12  M
+
+▾ ◆ web/feat-x                +120  A
   ...
-▸ ~ generated (3)
+
+  ◆ web/gone                        ⚠
 ```
 
-- Top-level node = `◆` + worktree label. `[new]` when `before` is empty.
+- Top-level node = `◆` + worktree label. A blank line goes before each repo.
 - Directories: chains with one child each are collapsed into one node (`a/b/c`). Directories come before files; names sort alphabetically.
-- File row: status letter (A green, M yellow, D red, R/T blue), name, `← old name` for renames, `+N −M` aligned right.
-- Repo and directory rows show the summed `+N −M`.
+- Every row ends with `+N −M` and a one-column status letter (A green, M yellow, D red, R/T blue). Repo, directory and group rows show the summed `+N −M` and a summed letter: `A` if every file inside was added, `D` if every file was deleted, `M` otherwise. A new worktree therefore shows `A`.
+- File row: viewed mark slot (`✓` or blank), name, `← old name` for renames.
+- A missing worktree or one where git failed shows `⚠` in red in the letter column, with no children. Its error is shown in the diff pane while the cursor is on it.
 - Names wider than the sidebar are cut with `…`.
 - Width = 30% of the terminal, clamped to 24–60 columns.
 - A fixed header row above the tree shows `12 files · 3 repos` on the left and `✓ 3/12` (viewed) on the right.
@@ -90,7 +94,7 @@ Collection runs for all worktrees in parallel, before the first frame is drawn.
 ### 3.3 Viewed marks
 
 - `v` toggles "viewed" on the current file and moves to the next file that isn't viewed.
-- Viewed files are dimmed and marked `✓`.
+- Viewed files are dimmed and marked `✓` before the name.
 - A directory or repo row whose files are all viewed is dimmed too.
 - The sidebar header shows `✓ 3/12`.
 - Marks exist only in memory and are lost when the window closes.

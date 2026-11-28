@@ -203,3 +203,24 @@ func SetExpandedAll(roots []*Node, expanded bool) {
 		walk(r)
 	}
 }
+
+// GetStatus returns the status letter of n. A file has its git status. A
+// container is 'A' when every file inside was added, 'D' when every file
+// was deleted and 'M' otherwise. A container without files returns 0.
+func GetStatus(n *Node) byte {
+	if n.File != nil {
+		return n.File.Status
+	}
+	var status byte
+	for _, f := range ListFiles([]*Node{n}) {
+		s := f.File.Status
+		if s != 'A' && s != 'D' {
+			return 'M'
+		}
+		if status != 0 && status != s {
+			return 'M'
+		}
+		status = s
+	}
+	return status
+}

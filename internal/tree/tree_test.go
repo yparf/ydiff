@@ -249,3 +249,79 @@ func TestViewed(t *testing.T) {
 		}
 	})
 }
+
+func TestGetStatus(t *testing.T) {
+	buildRoot := func(statuses ...byte) *Node {
+		wt := &source.Worktree{Spec: source.Spec{Label: "r"}}
+		for i, st := range statuses {
+			p := string(rune('a'+i)) + ".go"
+			wt.Files = append(wt.Files, &source.ChangedFile{Worktree: wt, Path: p, OldPath: p, Status: st})
+		}
+		return Build([]*source.Worktree{wt})[0]
+	}
+
+	t.Run("returns A when every file was added", func(t *testing.T) {
+		// Arrange
+		root := buildRoot('A', 'A')
+
+		// Act
+		got := GetStatus(root)
+
+		// Assert
+		if got != 'A' {
+			t.Fatalf("got %q, want A", got)
+		}
+	})
+
+	t.Run("returns D when every file was deleted", func(t *testing.T) {
+		// Arrange
+		root := buildRoot('D', 'D')
+
+		// Act
+		got := GetStatus(root)
+
+		// Assert
+		if got != 'D' {
+			t.Fatalf("got %q, want D", got)
+		}
+	})
+
+	t.Run("returns M for mixed changes", func(t *testing.T) {
+		// Arrange
+		root := buildRoot('A', 'D')
+
+		// Act
+		got := GetStatus(root)
+
+		// Assert
+		if got != 'M' {
+			t.Fatalf("got %q, want M", got)
+		}
+	})
+
+	t.Run("returns M when a rename is inside", func(t *testing.T) {
+		// Arrange
+		root := buildRoot('A', 'R')
+
+		// Act
+		got := GetStatus(root)
+
+		// Assert
+		if got != 'M' {
+			t.Fatalf("got %q, want M", got)
+		}
+	})
+
+	t.Run("returns zero for an empty repo", func(t *testing.T) {
+		// Arrange
+		root := buildRoot()
+
+		// Act
+		got := GetStatus(root)
+
+		// Assert
+		if got != 0 {
+			t.Fatalf("got %q, want 0", got)
+		}
+	})
+}
