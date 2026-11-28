@@ -64,6 +64,8 @@ type Model struct {
 	ignoreSpace bool
 	filter      string
 	filtering   bool
+	showHelp    bool
+	helpTop     int
 
 	diff diffState
 
@@ -162,6 +164,9 @@ func (m *Model) handleKey(msg tea.KeyMsg) tea.Cmd {
 }
 
 func (m *Model) resolveAndRun(key string) tea.Cmd {
+	if m.showHelp {
+		return m.handleHelpKey(key)
+	}
 	action, pending := ResolveKey(m.focus, m.pending, key)
 	m.pending = pending
 	return m.runAction(action)
@@ -212,6 +217,8 @@ func (m *Model) runAction(a Action) tea.Cmd {
 		m.focus = FocusDiff
 	case ActionFilter:
 		m.filtering = true
+	case ActionHelp:
+		m.showHelp = true
 	case ActionNextFile:
 		return m.jumpFile(1)
 	case ActionPrevFile:

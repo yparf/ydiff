@@ -39,6 +39,7 @@ const (
 	ActionToggleSpace
 	ActionOpenEditor
 	ActionFilter
+	ActionHelp
 	ActionQuit
 
 	ActionCursorDown
@@ -78,6 +79,7 @@ var globalKeys = map[string]Action{
 	"w":      ActionToggleSpace,
 	"e":      ActionOpenEditor,
 	"/":      ActionFilter,
+	"?":      ActionHelp,
 	"q":      ActionQuit,
 	"ctrl+c": ActionQuit,
 }

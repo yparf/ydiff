@@ -32,6 +32,9 @@ func (m *Model) View() string {
 	if !m.ready {
 		return ""
 	}
+	if m.showHelp {
+		return strings.Join(m.viewHelp(m.width, m.height-1), "\n") + "\n" + m.viewStatus()
+	}
 	sw, dw := m.getSidebarWidth(), m.getDiffWidth()
 	sidebar := m.viewSidebar(sw, m.height-1)
 	diff := m.viewDiff(dw, m.height-1)
@@ -296,7 +299,7 @@ func (m *Model) viewStatus() string {
 		left = append(left, m.notice)
 	}
 	text := strings.Join(left, "  ")
-	hints := "j/k move  n/p file  ]c/[c hunk  v viewed  w ws  e edit  / filter  q quit"
+	hints := "j/k move  n/p file  ]c/[c hunk  v viewed  w ws  e edit  / filter  ? help  q quit"
 	if ansi.StringWidth(text)+2+ansi.StringWidth(hints) <= m.width {
 		text += strings.Repeat(" ", m.width-ansi.StringWidth(text)-ansi.StringWidth(hints)) + hints
 	}
