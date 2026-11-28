@@ -381,18 +381,46 @@ func (m *Model) setFold(next func(expanded bool) bool) tea.Cmd {
 	return m.followCursor()
 }
 
+// buildSidebarLines maps sidebar lines to row indices. A blank line, marked
+// -1, goes before every repo row.
+func (m *Model) buildSidebarLines() []int {
+	lines := make([]int, 0, len(m.rows)+len(m.roots))
+	for i, r := range m.rows {
+		if r.Node.Kind == tree.NodeRepo {
+			lines = append(lines, -1)
+		}
+		lines = append(lines, i)
+	}
+	return lines
+}
+
+// scrollSidebarToCursor keeps the cursor line visible. sideTop counts
+// sidebar lines, blank lines included. A repo row is shown with the blank
+// line above it.
 func (m *Model) scrollSidebarToCursor() {
 	h := m.getBodyHeight()
 	if h <= 0 {
 		return
 	}
-	if m.cursor < m.sideTop {
-		m.sideTop = m.cursor
+	lines := m.buildSidebarLines()
+	cursorLine := 0
+	for i, idx := range lines {
+		if idx == m.cursor {
+			cursorLine = i
+			break
+		}
 	}
-	if m.cursor >= m.sideTop+h {
-		m.sideTop = m.cursor - h + 1
+	top := cursorLine
+	if top > 0 && lines[top-1] == -1 {
+		top--
 	}
-	m.sideTop = max(0, min(m.sideTop, len(m.rows)-h))
+	if top < m.sideTop {
+		m.sideTop = top
+	}
+	if cursorLine >= m.sideTop+h {
+		m.sideTop = cursorLine - h + 1
+	}
+	m.sideTop = max(0, min(m.sideTop, len(lines)-h))
 }
 
 // Files.

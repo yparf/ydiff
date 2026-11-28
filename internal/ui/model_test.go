@@ -2,6 +2,7 @@ package ui
 
 import (
 	"context"
+	"reflect"
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -103,6 +104,24 @@ func TestModel(t *testing.T) {
 		// Assert
 		if m.filtering || m.filter != "" || len(m.rows) != 3 {
 			t.Fatalf("got filtering=%v filter=%q rows=%d", m.filtering, m.filter, len(m.rows))
+		}
+	})
+
+	t.Run("puts a blank line before every repo", func(t *testing.T) {
+		// Arrange
+		a := &source.Worktree{Spec: source.Spec{Label: "a"}}
+		a.Files = []*source.ChangedFile{{Worktree: a, Path: "x.go", OldPath: "x.go", Status: 'M'}}
+		b := &source.Worktree{Spec: source.Spec{Label: "b"}}
+		b.Files = []*source.ChangedFile{{Worktree: b, Path: "y.go", OldPath: "y.go", Status: 'M'}}
+		m := NewModel([]*source.Worktree{a, b}, render.NewService(stubRenderer{}))
+
+		// Act
+		got := m.buildSidebarLines()
+
+		// Assert
+		want := []int{-1, 0, 1, -1, 2, 3}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("got %v, want %v", got, want)
 		}
 	})
 

@@ -64,12 +64,14 @@ func (m *Model) viewSidebar(width, height int) []string {
 	}
 	lines[0] = m.viewSidebarHeader(width)
 	rows := lines[1:]
+	sidebarLines := m.buildSidebarLines()
 	for i := range rows {
-		idx := m.sideTop + i
-		if idx >= len(m.rows) {
+		line := m.sideTop + i
+		if line >= len(sidebarLines) || sidebarLines[line] < 0 {
 			rows[i] = strings.Repeat(" ", width)
 			continue
 		}
+		idx := sidebarLines[line]
 		rows[i] = m.viewRow(m.rows[idx], width, idx == m.cursor)
 	}
 	if len(m.rows) == 0 && len(rows) > 0 {
