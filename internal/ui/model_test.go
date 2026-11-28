@@ -1,0 +1,123 @@
+package ui
+
+import (
+	"context"
+	"testing"
+
+	tea "github.com/charmbracelet/bubbletea"
+
+	"github.com/egorparfenenko/cdiff/internal/render"
+	"github.com/egorparfenenko/cdiff/internal/source"
+	"github.com/egorparfenenko/cdiff/internal/tree"
+)
+
+type stubRenderer struct{}
+
+func (stubRenderer) Render(context.Context, *source.ChangedFile, render.RenderOpts) ([]string, error) {
+	return []string{"@@ one", "a", "@@ two", "b"}, nil
+}
+
+func (stubRenderer) IsHunkStart(plainLine string) bool {
+	return len(plainLine) >= 2 && plainLine[:2] == "@@"
+}
+
+func buildTestModel(paths ...string) *Model {
+	wt := &source.Worktree{Spec: source.Spec{Label: "r"}}
+	for _, p := range paths {
+		wt.Files = append(wt.Files, &source.ChangedFile{Worktree: wt, Path: p, OldPath: p, Status: 'M'})
+	}
+	m := NewModel([]*source.Worktree{wt}, render.NewService(stubRenderer{}))
+	m.Update(tea.WindowSizeMsg{Width: 100, Height: 10})
+	return m
+}
+
+func typeRunes(m *Model, s string) {
+	m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)})
+}
+
+func TestModel(t *testing.T) {
+	t.Run("resolves runes that arrive in one message", func(t *testing.T) {
+		// Arrange
+		m := buildTestModel("d/a.go", "d/b.go")
+
+		// Act
+		typeRunes(m, "zM")
+
+		// Assert
+		if len(m.rows) != 1 || m.rows[0].Node.Kind != tree.NodeRepo {
+			t.Fatalf("got %d rows, want only the collapsed repo", len(m.rows))
+		}
+	})
+
+	t.Run("expands collapsed directories when jumping to the next file", func(t *testing.T) {
+		// Arrange
+		m := buildTestModel("a/x.go", "b/y.go")
+		typeRunes(m, "zM")
+
+		// Act
+		typeRunes(m, "n")
+
+		// Assert
+		n := m.getCursorNode()
+		// x.go is still shown in the diff pane, so the next file is y.go.
+		if n == nil || n.Name != "y.go" || !n.Parent.Expanded {
+			t.Fatalf("got cursor on %v, want y.go in an expanded dir", n)
+		}
+	})
+
+	t.Run("marks a file viewed and moves to the next unviewed one", func(t *testing.T) {
+		// Arrange
+		m := buildTestModel("a.go", "b.go")
+
+		// Act
+		typeRunes(m, "v")
+
+		// Assert
+		if m.countViewed() != 1 || m.getCursorNode().Name != "b.go" {
+			t.Fatalf("got viewed %d, cursor %s", m.countViewed(), m.getCursorNode().Name)
+		}
+	})
+
+	t.Run("keeps typed text in the filter prompt", func(t *testing.T) {
+		// Arrange
+		m := buildTestModel("api.go", "web.go")
+
+		// Act
+		typeRunes(m, "/we")
+		m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+
+		// Assert
+		if m.filtering || m.filter != "we" || len(m.listFiles()) != 1 {
+			t.Fatalf("got filtering=%v filter=%q files=%d", m.filtering, m.filter, len(m.listFiles()))
+		}
+	})
+
+	t.Run("clears the filter on escape", func(t *testing.T) {
+		// Arrange
+		m := buildTestModel("api.go", "web.go")
+		typeRunes(m, "/we")
+
+		// Act
+		m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+
+		// Assert
+		if m.filtering || m.filter != "" || len(m.rows) != 3 {
+			t.Fatalf("got filtering=%v filter=%q rows=%d", m.filtering, m.filter, len(m.rows))
+		}
+	})
+
+	t.Run("jumps to the next hunk", func(t *testing.T) {
+		// Arrange
+		m := buildTestModel("a.go")
+		m.Update(tea.WindowSizeMsg{Width: 100, Height: 4})
+		m.Update(renderedMsg{key: m.diff.key, lines: []string{"@@ one", "a", "b", "c", "@@ two", "d", "e", "f"}})
+
+		// Act
+		typeRunes(m, "]c")
+
+		// Assert
+		if m.diff.y != 4 {
+			t.Fatalf("got y=%d, want 4", m.diff.y)
+		}
+	})
+}

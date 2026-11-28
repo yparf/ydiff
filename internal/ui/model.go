@@ -146,12 +146,33 @@ func (m *Model) handleKey(msg tea.KeyMsg) tea.Cmd {
 		return m.handleFilterKey(msg)
 	}
 	m.notice = ""
-	action, pending := ResolveKey(m.focus, m.pending, msg.String())
+	if msg.Type != tea.KeyRunes || msg.Paste || msg.Alt {
+		return m.resolveAndRun(msg.String())
+	}
+	// Bubbletea delivers runes typed in quick succession as one message,
+	// so "gg" can arrive as a single key; resolve them one by one.
+	var cmds []tea.Cmd
+	for i, r := range msg.Runes {
+		if m.filtering {
+			return tea.Batch(append(cmds, m.handleFilterKey(tea.KeyMsg{Type: tea.KeyRunes, Runes: msg.Runes[i:]}))...)
+		}
+		cmds = append(cmds, m.resolveAndRun(string(r)))
+	}
+	return tea.Batch(cmds...)
+}
+
+func (m *Model) resolveAndRun(key string) tea.Cmd {
+	action, pending := ResolveKey(m.focus, m.pending, key)
 	m.pending = pending
 	return m.runAction(action)
 }
 
 func (m *Model) handleFilterKey(msg tea.KeyMsg) tea.Cmd {
+	if msg.Alt && msg.Type == tea.KeyRunes {
+		// The terminal merged esc with the next key; treat it as both.
+		escCmd := m.handleFilterKey(tea.KeyMsg{Type: tea.KeyEsc})
+		return tea.Batch(escCmd, m.handleKey(tea.KeyMsg{Type: tea.KeyRunes, Runes: msg.Runes}))
+	}
 	switch msg.Type {
 	case tea.KeyEnter:
 		m.filtering = false
