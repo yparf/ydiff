@@ -79,12 +79,15 @@ type Model struct {
 	notice string
 }
 
-func NewModel(worktrees []*source.Worktree, svc *render.Service) *Model {
+// NewModel builds the root model. ignoreSpace is fixed for the session and
+// is passed to the renderer as [render.RenderOpts.IgnoreSpace].
+func NewModel(worktrees []*source.Worktree, svc *render.Service, ignoreSpace bool) *Model {
 	m := &Model{
-		worktrees: worktrees,
-		roots:     tree.Build(worktrees),
-		svc:       svc,
-		viewed:    tree.Viewed{},
+		worktrees:   worktrees,
+		roots:       tree.Build(worktrees),
+		svc:         svc,
+		viewed:      tree.Viewed{},
+		ignoreSpace: ignoreSpace,
 	}
 	m.rows = tree.Flatten(m.roots, "")
 	if files := m.listFiles(); len(files) > 0 {
@@ -222,9 +225,6 @@ func (m *Model) runAction(a Action) tea.Cmd {
 		return m.jumpFile(-1)
 	case ActionToggleViewed:
 		return m.toggleViewed()
-	case ActionToggleSpace:
-		m.ignoreSpace = !m.ignoreSpace
-		return m.reloadDiff()
 	case ActionOpenEditor:
 		return m.openEditor()
 

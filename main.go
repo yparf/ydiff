@@ -38,6 +38,7 @@ func run() int {
 	}
 	rendererSpec := flags.String("renderer", getDefaultRenderer(), "renderer: git, difft, 'files:<cmd>' or 'stdin:<cmd>'")
 	hunkRegex := flags.String("hunk-regex", "", "regex that marks a hunk start in renderer output")
+	ignoreSpace := flags.Bool("ignore-space", false, "ignore whitespace changes (git -w; no effect on difft)")
 	if err := flags.Parse(os.Args[1:]); err != nil {
 		return 2
 	}
@@ -59,7 +60,7 @@ func run() int {
 	}
 
 	worktrees := source.Collect(context.Background(), specs)
-	model := ui.NewModel(worktrees, render.NewService(renderer))
+	model := ui.NewModel(worktrees, render.NewService(renderer), *ignoreSpace)
 	program := tea.NewProgram(model, tea.WithAltScreen())
 	// Quit cleanly on hangup or terminate so the temp dir is removed.
 	signals := make(chan os.Signal, 1)

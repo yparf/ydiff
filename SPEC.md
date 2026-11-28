@@ -25,6 +25,8 @@ Flags:
 | Flag | Default | Meaning |
 |------|---------|---------|
 | `--renderer` | `difft` if in `PATH`, else `git` | Built-in renderer name or template (see §4). |
+| `--hunk-regex` | built-in's own | Regex that marks a hunk start in renderer output. |
+| `--ignore-space` | off | Ignore whitespace changes for the whole session (see §4.2). |
 
 ## 2. Data collection
 
@@ -147,7 +149,7 @@ Template renderer, configured by `--renderer`:
   - `git`: unified `git diff --color=always`. Hunk start = `^@@`.
   - `difft`: the files template above. Hunk start = difft's `--- N/M ---` header line.
   - Templates use the `^@@` hunk regex unless one is set with `--hunk-regex`.
-- **`IgnoreSpace` (`w`):** adds `-w` to git-based renderers. difft ignores whitespace that doesn't affect the syntax tree by default, so for it the toggle does nothing.
+- **`IgnoreSpace` (`--ignore-space`):** adds `-w` to git-based renderers. difft ignores whitespace that doesn't affect the syntax tree by default, so for it the flag does nothing. When set, the diff pane header shows `ws ignored`.
 
 ### 4.3 Performance
 
@@ -173,7 +175,6 @@ Focus: sidebar (default) or diff pane. The focused pane's header row has an acce
 | `ctrl+f` / `ctrl+b` | scroll diff by a full page |
 | `ctrl+e` / `ctrl+y` | scroll diff by one line |
 | `v` | toggle viewed |
-| `w` | toggle ignore whitespace |
 | `e` | open in `$EDITOR` (default `nvim`) |
 | `/` | filter |
 | `q`, `ctrl+c` | quit |
@@ -209,7 +210,7 @@ Focus: sidebar (default) or diff pane. The focused pane's header row has an acce
 
 ## 7. Status bar
 
-`ws:on  <filter> <pending keys> <notice>`, with short key hints on the right side when space allows. The filter prompt replaces the whole bar.
+`<filter> <pending keys> <notice>`, with short key hints on the right side when space allows. The filter prompt replaces the whole bar.
 
 ## 8. Code layout
 

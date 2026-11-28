@@ -29,7 +29,6 @@ const (
 	ActionLineDown
 	ActionLineUp
 	ActionToggleViewed
-	ActionToggleSpace
 	ActionOpenEditor
 	ActionFilter
 	ActionHelp
@@ -69,7 +68,6 @@ var globalKeys = map[string]Action{
 	"ctrl+e": ActionLineDown,
 	"ctrl+y": ActionLineUp,
 	"v":      ActionToggleViewed,
-	"w":      ActionToggleSpace,
 	"e":      ActionOpenEditor,
 	"/":      ActionFilter,
 	"?":      ActionHelp,

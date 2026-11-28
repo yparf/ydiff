@@ -26,7 +26,6 @@ var actionHelp = map[Action]string{
 	ActionLineDown:         "scroll diff line down",
 	ActionLineUp:           "scroll diff line up",
 	ActionToggleViewed:     "toggle viewed",
-	ActionToggleSpace:      "toggle ignore whitespace",
 	ActionOpenEditor:       "open in $EDITOR",
 	ActionFilter:           "filter",
 	ActionHelp:             "toggle this help",

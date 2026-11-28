@@ -318,6 +318,9 @@ func (m *Model) buildDiffHeader(n *tree.Node) string {
 	if stats := buildStats(n); stats != "" {
 		parts = append(parts, stats)
 	}
+	if m.ignoreSpace {
+		parts = append(parts, "ws ignored")
+	}
 	if m.viewed[f] {
 		parts = append(parts, "✓")
 	}
@@ -330,11 +333,7 @@ func (m *Model) viewStatus() string {
 	if m.filtering {
 		return styleStatus.Render(padRight(ansi.Truncate("/"+m.filter+"█", m.width, ""), m.width))
 	}
-	ws := "off"
-	if m.ignoreSpace {
-		ws = "on"
-	}
-	left := []string{"ws:" + ws}
+	var left []string
 	if m.filter != "" {
 		left = append(left, "filter:"+m.filter)
 	}
@@ -345,7 +344,7 @@ func (m *Model) viewStatus() string {
 		left = append(left, m.notice)
 	}
 	text := strings.Join(left, "  ")
-	hints := "j/k move  n/p file  ]c/[c hunk  v viewed  w ws  e edit  / filter  ? help  q quit"
+	hints := "j/k move  n/p file  ]c/[c hunk  v viewed  e edit  / filter  ? help  q quit"
 	if ansi.StringWidth(text)+2+ansi.StringWidth(hints) <= m.width {
 		text += strings.Repeat(" ", m.width-ansi.StringWidth(text)-ansi.StringWidth(hints)) + hints
 	}

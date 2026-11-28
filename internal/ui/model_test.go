@@ -29,7 +29,7 @@ func buildTestModel(paths ...string) *Model {
 	for _, p := range paths {
 		wt.Files = append(wt.Files, &source.ChangedFile{Worktree: wt, Path: p, OldPath: p, Status: 'M'})
 	}
-	m := NewModel([]*source.Worktree{wt}, render.NewService(stubRenderer{}))
+	m := NewModel([]*source.Worktree{wt}, render.NewService(stubRenderer{}), false)
 	m.Update(tea.WindowSizeMsg{Width: 100, Height: 10})
 	return m
 }
@@ -115,7 +115,7 @@ func TestModel(t *testing.T) {
 		a.Files = []*source.ChangedFile{{Worktree: a, Path: "x.go", OldPath: "x.go", Status: 'M'}}
 		b := &source.Worktree{Spec: source.Spec{Label: "b"}}
 		b.Files = []*source.ChangedFile{{Worktree: b, Path: "y.go", OldPath: "y.go", Status: 'M'}}
-		m := NewModel([]*source.Worktree{a, b}, render.NewService(stubRenderer{}))
+		m := NewModel([]*source.Worktree{a, b}, render.NewService(stubRenderer{}), false)
 
 		// Act
 		got := m.buildSidebarLines()
@@ -130,7 +130,7 @@ func TestModel(t *testing.T) {
 	t.Run("shows the error of a missing worktree in the diff pane", func(t *testing.T) {
 		// Arrange
 		gone := &source.Worktree{Spec: source.Spec{Label: "gone", Dir: "/nope"}, Missing: true}
-		m := NewModel([]*source.Worktree{gone}, render.NewService(stubRenderer{}))
+		m := NewModel([]*source.Worktree{gone}, render.NewService(stubRenderer{}), false)
 		m.Update(tea.WindowSizeMsg{Width: 100, Height: 10})
 
 		// Act
