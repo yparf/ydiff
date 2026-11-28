@@ -10,10 +10,6 @@ import (
 type Row struct {
 	Node  *Node
 	Depth int
-	// Lasts has one entry per level below the repo: Lasts[i] reports whether
-	// the node on the path at depth i+1 is the last visible child of its
-	// parent. The final entry is the row itself. It drives the tree guides.
-	Lasts []bool
 }
 
 // Flatten returns the visible rows. With a non-empty filter only files
@@ -22,27 +18,21 @@ type Row struct {
 func Flatten(roots []*Node, filter string) []Row {
 	filter = strings.ToLower(filter)
 	var rows []Row
-	var walk func(n *Node, lasts []bool)
-	walk = func(n *Node, lasts []bool) {
-		rows = append(rows, Row{Node: n, Depth: len(lasts), Lasts: lasts})
+	var walk func(n *Node, depth int)
+	walk = func(n *Node, depth int) {
+		if filter != "" && !hasMatch(n, filter) {
+			return
+		}
+		rows = append(rows, Row{Node: n, Depth: depth})
 		if !n.Expanded && filter == "" {
 			return
 		}
-		var visible []*Node
 		for _, c := range n.Children {
-			if filter == "" || hasMatch(c, filter) {
-				visible = append(visible, c)
-			}
-		}
-		for i, c := range visible {
-			childLasts := append(append([]bool(nil), lasts...), i == len(visible)-1)
-			walk(c, childLasts)
+			walk(c, depth+1)
 		}
 	}
 	for _, r := range roots {
-		if filter == "" || hasMatch(r, filter) {
-			walk(r, nil)
-		}
+		walk(r, 0)
 	}
 	return rows
 }
