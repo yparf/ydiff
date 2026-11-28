@@ -22,6 +22,7 @@ var (
 	styleDim      = lipgloss.NewStyle().Faint(true)
 	styleError    = lipgloss.NewStyle().Foreground(lipgloss.Color("1"))
 	styleHeader   = lipgloss.NewStyle().Bold(true)
+	styleFocused  = lipgloss.NewStyle().Bold(true).Background(lipgloss.Color("4")).Foreground(lipgloss.Color("15"))
 	styleBorder   = lipgloss.NewStyle().Foreground(lipgloss.Color("8"))
 	styleCursor   = lipgloss.NewStyle().Reverse(true)
 	styleCursorBg = lipgloss.NewStyle().Background(lipgloss.Color("237"))
@@ -82,11 +83,23 @@ func (m *Model) viewSidebarHeader(width int) string {
 	files := len(tree.ListFiles(m.roots))
 	left := fmt.Sprintf("%d files · %d repos", files, m.countRepos())
 	right := fmt.Sprintf("✓ %d/%d", m.countViewed(), files)
-	gap := width - ansi.StringWidth(left) - ansi.StringWidth(right)
+	inner := width - 2
+	gap := inner - ansi.StringWidth(left) - ansi.StringWidth(right)
+	text := left + strings.Repeat(" ", max(1, gap)) + right
 	if gap < 1 {
-		return padRight(styleHeader.Render(ansi.Truncate(left, width, "…")), width)
+		text = left
 	}
-	return styleHeader.Render(left + strings.Repeat(" ", gap) + right)
+	return m.renderPaneHeader(text, width, m.focus == FocusSidebar)
+}
+
+// renderPaneHeader draws a pane's top row. The focused pane gets an accent
+// background across its full width.
+func (m *Model) renderPaneHeader(text string, width int, focused bool) string {
+	line := padRight(" "+ansi.Truncate(text, max(1, width-2), "…"), width)
+	if focused {
+		return styleFocused.Render(line)
+	}
+	return styleHeader.Render(line)
 }
 
 func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
@@ -253,10 +266,10 @@ func (m *Model) viewDiff(width, height int) []string {
 	}
 	n := m.diff.node
 	if n == nil {
-		lines[0] = padRight(styleDim.Render("no file selected"), width)
+		lines[0] = m.renderPaneHeader("no file selected", width, m.focus == FocusDiff)
 		return lines
 	}
-	lines[0] = padRight(styleHeader.Render(ansi.Truncate(m.buildDiffHeader(n), width, "…")), width)
+	lines[0] = m.renderPaneHeader(m.buildDiffHeader(n), width, m.focus == FocusDiff)
 	body := lines[1:]
 	switch {
 	case m.diff.loading:
@@ -302,7 +315,7 @@ func (m *Model) viewStatus() string {
 	if m.ignoreSpace {
 		ws = "on"
 	}
-	left := []string{"[" + m.focus.String() + "]", "ws:" + ws}
+	left := []string{"ws:" + ws}
 	if m.filter != "" {
 		left = append(left, "filter:"+m.filter)
 	}

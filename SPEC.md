@@ -153,7 +153,7 @@ Template renderer, configured by `--renderer`:
 
 ## 5. Keys
 
-Focus: sidebar (default) or diff pane.
+Focus: sidebar (default) or diff pane. The focused pane's header row has an accent background.
 
 ### Global
 
@@ -203,7 +203,7 @@ Focus: sidebar (default) or diff pane.
 
 ## 7. Status bar
 
-`[SIDEBAR|DIFF]  ws:on  <filter> <pending keys> <notice>`, with short key hints on the right side when space allows. The filter prompt replaces the whole bar.
+`ws:on  <filter> <pending keys> <notice>`, with short key hints on the right side when space allows. The filter prompt replaces the whole bar.
 
 ## 8. Code layout
 

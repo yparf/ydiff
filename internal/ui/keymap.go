@@ -10,13 +10,6 @@ const (
 	FocusDiff
 )
 
-func (f Focus) String() string {
-	if f == FocusDiff {
-		return "DIFF"
-	}
-	return "SIDEBAR"
-}
-
 // Action is what a key sequence does.
 type Action int
 
