@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"os/signal"
+	"syscall"
 
 	tea "github.com/charmbracelet/bubbletea"
 
@@ -58,7 +60,15 @@ func run() int {
 
 	worktrees := source.Collect(context.Background(), specs)
 	model := ui.NewModel(worktrees, render.NewService(renderer))
-	if _, err := tea.NewProgram(model, tea.WithAltScreen()).Run(); err != nil {
+	program := tea.NewProgram(model, tea.WithAltScreen())
+	// Quit cleanly on hangup or terminate so the temp dir is removed.
+	signals := make(chan os.Signal, 1)
+	signal.Notify(signals, syscall.SIGHUP, syscall.SIGTERM)
+	go func() {
+		<-signals
+		program.Quit()
+	}()
+	if _, err := program.Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "cdiff:", err)
 		return 1
 	}
