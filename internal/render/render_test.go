@@ -6,7 +6,7 @@ import (
 )
 
 func TestNewRenderer(t *testing.T) {
-	t.Run("uses the difft header as hunk start", func(t *testing.T) {
+	t.Run("uses separators as hunk start for built-ins", func(t *testing.T) {
 		// Arrange
 		r, err := NewRenderer("difft", "", NewTempDir())
 		if err != nil {
@@ -14,7 +14,7 @@ func TestNewRenderer(t *testing.T) {
 		}
 
 		// Act
-		header := r.IsHunkStart("a.go --- 2/3 --- Go")
+		header := r.IsHunkStart("── 2/3 ─────")
 		body := r.IsHunkStart("12 foo        12 foo")
 
 		// Assert
@@ -32,6 +32,22 @@ func TestNewRenderer(t *testing.T) {
 
 		// Act
 		got := r.IsHunkStart("@@ -1,2 +1,3 @@")
+
+		// Assert
+		if !got {
+			t.Fatal("expected a hunk start")
+		}
+	})
+
+	t.Run("matches a custom regex against raw built-in output", func(t *testing.T) {
+		// Arrange
+		r, err := NewRenderer("difft", difftHunkRegex, NewTempDir())
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		// Act
+		got := r.IsHunkStart("a.go --- 2/3 --- Go")
 
 		// Assert
 		if !got {

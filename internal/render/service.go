@@ -119,7 +119,17 @@ func (s *Service) buildBody(ctx context.Context, f *source.ChangedFile, opts Ren
 		}
 		return []string{fmt.Sprintf("binary file changed (%s → %s)", oldSize, newSize)}, nil
 	}
-	return s.renderer.Render(ctx, f, opts)
+	body, err := s.renderer.Render(ctx, f, opts)
+	if err != nil {
+		return nil, err
+	}
+	if len(body) == 0 {
+		if opts.IgnoreSpace {
+			return []string{"only whitespace changes"}, nil
+		}
+		return []string{"no content changes"}, nil
+	}
+	return body, nil
 }
 
 func truncateLines(lines []string) []string {

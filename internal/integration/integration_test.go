@@ -320,9 +320,12 @@ func TestService(t *testing.T) {
 		if hunks != 1 {
 			t.Fatalf("got %d hunks, want 1", hunks)
 		}
+		if !strings.HasPrefix(lines[0], "── line 1 ") || strings.Contains(text, "diff --git") {
+			t.Fatalf("got first line %q, want a separator and no file header", lines[0])
+		}
 	})
 
-	t.Run("renders both paths of a changed rename", func(t *testing.T) {
+	t.Run("renders a changed rename without git headers", func(t *testing.T) {
 		// Arrange
 		path := "auth.go"
 
@@ -331,7 +334,7 @@ func TestService(t *testing.T) {
 
 		// Assert
 		text := strings.Join(lines, "\n")
-		if !strings.Contains(text, "rename from login.go") || !strings.Contains(text, "+auth xx") {
+		if strings.Contains(text, "rename from") || !strings.Contains(text, "+auth xx") {
 			t.Fatalf("got:\n%s", text)
 		}
 	})

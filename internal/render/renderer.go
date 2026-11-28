@@ -32,22 +32,28 @@ const (
 	gitHunkRegex   = `^@@`
 )
 
+// rewriteFunc rewrites renderer output before it is shown.
+type rewriteFunc func(lines []string, width int) []string
+
 // NewRenderer resolves a --renderer value: a built-in name ("git", "difft")
 // or a "files:" or "stdin:" template. An empty hunkRegex keeps the default.
+//
+// Built-ins replace their headers with separator lines. A custom hunkRegex
+// turns that off, since the regex is written against the raw output.
 func NewRenderer(spec, hunkRegex string, temp *TempDir) (Renderer, error) {
 	switch spec {
 	case "git":
-		re, err := compileHunkRegex(hunkRegex, gitHunkRegex)
+		re, rewrite, err := compileBuiltinHunkRegex(hunkRegex, rewriteGitHeaders)
 		if err != nil {
 			return nil, err
 		}
-		return &GitRenderer{hunk: re}, nil
+		return &GitRenderer{hunk: re, rewrite: rewrite}, nil
 	case "difft":
-		re, err := compileHunkRegex(hunkRegex, difftHunkRegex)
+		re, rewrite, err := compileBuiltinHunkRegex(hunkRegex, rewriteDifftHeaders)
 		if err != nil {
 			return nil, err
 		}
-		return &TemplateRenderer{mode: modeFiles, command: strings.TrimPrefix(difftTemplate, "files:"), hunk: re, temp: temp}, nil
+		return &TemplateRenderer{mode: modeFiles, command: strings.TrimPrefix(difftTemplate, "files:"), hunk: re, rewrite: rewrite, temp: temp}, nil
 	}
 	re, err := compileHunkRegex(hunkRegex, gitHunkRegex)
 	if err != nil {
@@ -60,6 +66,14 @@ func NewRenderer(spec, hunkRegex string, temp *TempDir) (Renderer, error) {
 		return &TemplateRenderer{mode: modeStdin, command: cmd, hunk: re, temp: temp}, nil
 	}
 	return nil, fmt.Errorf("unknown renderer %q: want git, difft, files:<cmd> or stdin:<cmd>", spec)
+}
+
+func compileBuiltinHunkRegex(custom string, rewrite rewriteFunc) (*regexp.Regexp, rewriteFunc, error) {
+	if custom != "" {
+		re, err := compileHunkRegex(custom, "")
+		return re, nil, err
+	}
+	return regexp.MustCompile(separatorRegex), rewrite, nil
 }
 
 func compileHunkRegex(custom, fallback string) (*regexp.Regexp, error) {
@@ -75,7 +89,8 @@ func compileHunkRegex(custom, fallback string) (*regexp.Regexp, error) {
 
 // GitRenderer shows the unified `git diff --color=always` output.
 type GitRenderer struct {
-	hunk *regexp.Regexp
+	hunk    *regexp.Regexp
+	rewrite rewriteFunc
 }
 
 func (r *GitRenderer) Render(ctx context.Context, f *source.ChangedFile, opts RenderOpts) ([]string, error) {
@@ -85,7 +100,7 @@ func (r *GitRenderer) Render(ctx context.Context, f *source.ChangedFile, opts Re
 	if err != nil {
 		return nil, err
 	}
-	return splitLines(out), nil
+	return applyRewrite(r.rewrite, splitLines(out), opts.Width), nil
 }
 
 func (r *GitRenderer) IsHunkStart(plainLine string) bool {
@@ -105,6 +120,7 @@ type TemplateRenderer struct {
 	mode    templateMode
 	command string
 	hunk    *regexp.Regexp
+	rewrite rewriteFunc
 	temp    *TempDir
 }
 
@@ -162,7 +178,14 @@ func (r *TemplateRenderer) renderFiles(ctx context.Context, f *source.ChangedFil
 	// difft's header for an added or deleted file.
 	out = bytes.ReplaceAll(out, []byte(sides.Dir+"/old/"), nil)
 	out = bytes.ReplaceAll(out, []byte(sides.Dir+"/new/"), nil)
-	return splitLines(out), nil
+	return applyRewrite(r.rewrite, splitLines(out), opts.Width), nil
+}
+
+func applyRewrite(rewrite rewriteFunc, lines []string, width int) []string {
+	if rewrite == nil {
+		return lines
+	}
+	return rewrite(lines, width)
 }
 
 func buildGitDiffArgs(f *source.ChangedFile, ignoreSpace bool) []string {
