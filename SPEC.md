@@ -13,7 +13,7 @@ cdiff [flags] <dir>:<before>:<after> [<dir>:<before>:<after> ...]
 | Field    | Meaning |
 |----------|---------|
 | `dir`    | Absolute worktree path. Label = `dir` relative to `$PWD` (normally `repo/worktree`); absolute path if not under `$PWD`. |
-| `before` | Tree-ish (tree or commit SHA). Empty = git empty tree (`4b825dc642cb6eb9a060e54bf8d69288fbe4904`) → new worktree. |
+| `before` | Tree-ish (tree or commit SHA). Empty = git empty tree (`4b825dc642cb6eb9a060e54bf8d69288fbee4904`) → new worktree. |
 | `after`  | Tree-ish. Required. |
 
 - The TUI is stateless. Arguments are the only input.
