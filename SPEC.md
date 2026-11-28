@@ -61,17 +61,17 @@ Collection runs for all worktrees in parallel, before the first frame is drawn.
 ### 3.1 Tree
 
 ```
-▾ api/main                    +40 −12
+▾ ◆ api/main                  +40 −12
   ▾ internal/handler
     M  user.go                +30 −10
     R  auth.go ← login.go      +2  −2
     A  token.go                 +8
-▾ web/feat-x [new]             +120
+▾ ◆ web/feat-x [new]           +120
   ...
 ▸ ~ generated (3)
 ```
 
-- Top-level node = worktree label. `[new]` when `before` is empty.
+- Top-level node = `◆` + worktree label. `[new]` when `before` is empty.
 - Directories: chains with one child each are collapsed into one node (`a/b/c`). Directories come before files; names sort alphabetically.
 - File row: status letter (A green, M yellow, D red, R/T blue), name, `← old name` for renames, `+N −M` aligned right.
 - Repo and directory rows show the summed `+N −M`.

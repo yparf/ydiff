@@ -12,7 +12,10 @@ import (
 	"github.com/egorparfenenko/cdiff/internal/tree"
 )
 
-const resetSGR = "\x1b[m"
+const (
+	resetSGR = "\x1b[m"
+	repoIcon = "◆"
+)
 
 var (
 	styleAdded    = lipgloss.NewStyle().Foreground(lipgloss.Color("2"))
@@ -133,6 +136,7 @@ func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
 		case len(n.Children) == 0:
 			suffix = "(no changes)"
 		}
+		prefix += repoIcon + " "
 	default:
 		prefix = buildArrow(n)
 		name = n.Name
