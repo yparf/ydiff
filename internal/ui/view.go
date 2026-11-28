@@ -13,9 +13,10 @@ import (
 )
 
 const (
-	resetSGR = "\x1b[m"
-	repoIcon = "◆"
-	warnIcon = "⚠"
+	resetSGR          = "\x1b[m"
+	repoIcon          = "◆"
+	repoCollapsedIcon = "◇"
+	warnIcon          = "⚠"
 )
 
 var (
@@ -110,31 +111,28 @@ func (m *Model) renderPaneHeader(text string, width int, focused bool) string {
 
 func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
 	n := r.Node
-	indent := strings.Repeat("  ", r.Depth)
+	indent := buildGuides(r.Lasts)
 	var prefix, name string
 	switch n.Kind {
 	case tree.NodeFile:
-		prefix = "  "
 		name = n.Name
 		if n.File.Kind == source.KindRenamed {
 			name += " ← " + describeOldName(n.File)
 		}
-	case tree.NodeGroup:
-		prefix = buildArrow(n)
-		name = n.Name
 	case tree.NodeRepo:
-		prefix = buildArrow(n)
-		if isBrokenRepo(n) {
-			prefix = "  "
+		prefix = repoIcon + " "
+		if !n.Expanded && len(n.Children) > 0 {
+			prefix = repoCollapsedIcon + " "
 		}
-		prefix += repoIcon + " "
 		name = n.Name
 		if !isBrokenRepo(n) && len(n.Children) == 0 {
 			name += " (no changes)"
 		}
 	default:
-		prefix = buildArrow(n)
-		name = n.Name
+		name = n.Name + "/"
+		if !n.Expanded && m.filter == "" {
+			name += " …"
+		}
 	}
 	letter, letterStyle := buildStatusLetter(n)
 	stats := buildStats(n)
@@ -162,7 +160,7 @@ func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
 	}
 
 	var b strings.Builder
-	b.WriteString(indent)
+	b.WriteString(styleBorder.Render(indent))
 	b.WriteString(prefix)
 	switch {
 	case n.Kind == tree.NodeRepo && isBrokenRepo(n):
@@ -185,11 +183,23 @@ func isBrokenRepo(n *tree.Node) bool {
 	return n.Kind == tree.NodeRepo && (n.Worktree.Missing || n.Worktree.Err != nil)
 }
 
-func buildArrow(n *tree.Node) string {
-	if n.Expanded {
-		return "▾ "
+// buildGuides draws the compact tree guides for a row: "│ " or "  " for
+// each ancestor level, then "├ " or "└ " for the row itself.
+func buildGuides(lasts []bool) string {
+	var b strings.Builder
+	for i, last := range lasts {
+		switch {
+		case i == len(lasts)-1 && last:
+			b.WriteString("└ ")
+		case i == len(lasts)-1:
+			b.WriteString("├ ")
+		case last:
+			b.WriteString("  ")
+		default:
+			b.WriteString("│ ")
+		}
 	}
-	return "▸ "
+	return b.String()
 }
 
 // buildStatusLetter returns the one-column status of a row: the git status

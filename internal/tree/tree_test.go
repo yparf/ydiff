@@ -125,6 +125,37 @@ func TestBuild(t *testing.T) {
 }
 
 func TestFlatten(t *testing.T) {
+	t.Run("marks the last visible child on every level", func(t *testing.T) {
+		// Arrange
+		roots := Build([]*source.Worktree{makeWorktree("r", "d/a.go", "d/b.go", "c.go")})
+
+		// Act
+		rows := Flatten(roots, "")
+
+		// Assert
+		got := make([][]bool, len(rows))
+		for i, r := range rows {
+			got[i] = r.Lasts
+		}
+		want := [][]bool{nil, {false}, {false, false}, {false, true}, {true}}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("got %v, want %v", got, want)
+		}
+	})
+
+	t.Run("computes last children among filtered rows", func(t *testing.T) {
+		// Arrange
+		roots := Build([]*source.Worktree{makeWorktree("r", "a.go", "b.go")})
+
+		// Act
+		rows := Flatten(roots, "a.go")
+
+		// Assert
+		if len(rows) != 2 || !rows[1].Lasts[0] {
+			t.Fatalf("got %d rows, last=%v; want a.go as the last child", len(rows), rows[len(rows)-1].Lasts)
+		}
+	})
+
 	t.Run("hides children of a collapsed directory", func(t *testing.T) {
 		// Arrange
 		roots := Build([]*source.Worktree{makeWorktree("r", "d/a.go", "b.go")})
