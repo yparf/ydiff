@@ -111,7 +111,7 @@ func (m *Model) renderPaneHeader(text string, width int, focused bool) string {
 
 func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
 	n := r.Node
-	indent := strings.Repeat("  ", r.Depth)
+	indent := buildGuides(r.Lasts)
 	var prefix, name string
 	switch n.Kind {
 	case tree.NodeFile:
@@ -160,7 +160,7 @@ func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
 	}
 
 	var b strings.Builder
-	b.WriteString(indent)
+	b.WriteString(styleBorder.Render(indent))
 	b.WriteString(prefix)
 	switch {
 	case n.Kind == tree.NodeRepo && isBrokenRepo(n):
@@ -181,6 +181,25 @@ func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
 // one where git failed. Its details are shown in the diff pane.
 func isBrokenRepo(n *tree.Node) bool {
 	return n.Kind == tree.NodeRepo && (n.Worktree.Missing || n.Worktree.Err != nil)
+}
+
+// buildGuides draws the compact tree guides for a row: "│ " or "  " for
+// each ancestor level, then "├ " or "└ " for the row itself.
+func buildGuides(lasts []bool) string {
+	var b strings.Builder
+	for i, last := range lasts {
+		switch {
+		case i == len(lasts)-1 && last:
+			b.WriteString("└ ")
+		case i == len(lasts)-1:
+			b.WriteString("├ ")
+		case last:
+			b.WriteString("  ")
+		default:
+			b.WriteString("│ ")
+		}
+	}
+	return b.String()
 }
 
 // buildStatusLetter returns the one-column status of a row: the git status
