@@ -203,7 +203,7 @@ Focus: sidebar (default) or diff pane. The focused pane's header row has an acce
 
 ## 6. Open in editor (`e`)
 
-- Runs `$EDITOR +<line> <dir>/<path>` through `tea.ExecProcess`. The TUI is suspended while the editor runs and drawn again when it exits.
+- Runs `$EDITOR +<line> <dir>/<path>` from `<dir>` through `tea.ExecProcess`. The TUI is suspended while the editor runs and drawn again when it exits.
 - `<line>` = the first changed line in the new file, taken from the first hunk header of `git diff -U0`. For a rename the new path is used; for an added file the line is 1.
 - Deleted file: the status bar shows `file deleted`.
 - It opens the current working-tree file, not the `after` snapshot.

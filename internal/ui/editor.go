@@ -33,6 +33,7 @@ func (m *Model) openEditor() tea.Cmd {
 	}
 	args := append(editor[1:], "+"+strconv.Itoa(line), filepath.Join(f.Worktree.Dir, f.Path))
 	cmd := exec.Command(editor[0], args...)
+	cmd.Dir = f.Worktree.Dir
 	return tea.ExecProcess(cmd, func(err error) tea.Msg { return editorDoneMsg{err: err} })
 }
 
