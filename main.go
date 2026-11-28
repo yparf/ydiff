@@ -1,4 +1,4 @@
-// Command cdiff shows the changes of one Claude turn across many worktrees.
+// Command ycompare shows the changes of one Claude turn across many worktrees.
 package main
 
 import (
@@ -17,7 +17,7 @@ import (
 	"github.com/yparf/ycompare/internal/ui"
 )
 
-const usage = `usage: cdiff [flags] <dir>:<before>:<after> [<dir>:<before>:<after> ...]
+const usage = `usage: ycompare [flags] <dir>:<before>:<after> [<dir>:<before>:<after> ...]
 
   dir     absolute worktree path
   before  tree-ish; empty for a new worktree
@@ -31,7 +31,7 @@ func main() {
 }
 
 func run() int {
-	flags := flag.NewFlagSet("cdiff", flag.ContinueOnError)
+	flags := flag.NewFlagSet("ycompare", flag.ContinueOnError)
 	flags.Usage = func() {
 		fmt.Fprint(flags.Output(), usage)
 		flags.PrintDefaults()
@@ -46,7 +46,7 @@ func run() int {
 	cwd, _ := os.Getwd()
 	specs, err := source.ParseArgs(flags.Args(), cwd)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "cdiff:", err)
+		fmt.Fprintln(os.Stderr, "ycompare:", err)
 		flags.Usage()
 		return 2
 	}
@@ -55,7 +55,7 @@ func run() int {
 	defer temp.Remove()
 	renderer, err := render.NewRenderer(*rendererSpec, *hunkRegex, temp)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "cdiff:", err)
+		fmt.Fprintln(os.Stderr, "ycompare:", err)
 		return 2
 	}
 
@@ -70,7 +70,7 @@ func run() int {
 		program.Quit()
 	}()
 	if _, err := program.Run(); err != nil {
-		fmt.Fprintln(os.Stderr, "cdiff:", err)
+		fmt.Fprintln(os.Stderr, "ycompare:", err)
 		return 1
 	}
 	return 0

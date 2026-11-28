@@ -1,4 +1,4 @@
-# cdiff — spec (iteration 1)
+# ycompare — spec (iteration 1)
 
 TUI that shows the changes of one Claude turn across many worktrees. Sidebar: tree of changed files. Main pane: diff of one file. Nvim-style keys.
 
@@ -7,7 +7,7 @@ Stack: Go, bubbletea v1, lipgloss, charmbracelet/x/ansi.
 ## 1. Interface (hook → TUI)
 
 ```
-cdiff [flags] <dir>:<before>:<after> [<dir>:<before>:<after> ...]
+ycompare [flags] <dir>:<before>:<after> [<dir>:<before>:<after> ...]
 ```
 
 | Field    | Meaning |
@@ -141,7 +141,7 @@ Template renderer, configured by `--renderer`:
 
 - **`files:` mode.**
   - `{old}` and `{new}` are temp files written from `git cat-file blob`.
-  - They are written to `$TMPDIR/cdiff-<pid>/{old,new}/<path>` so that the real file name is kept, which difft uses to detect the language.
+  - They are written to `$TMPDIR/ycompare-<pid>/{old,new}/<path>` so that the real file name is kept, which difft uses to detect the language.
   - Temp files are deleted on exit.
 - **`stdin:` mode.** The command gets `git diff --color=always -M [-w] <before> <after> -- <oldPath> <path>` on stdin.
 - **Placeholders:** `{old}`, `{new}`, `{width}`, `{path}`.
