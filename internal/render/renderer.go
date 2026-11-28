@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/egorparfenenko/cdiff/internal/source"
+	"github.com/yparf/compare/internal/source"
 )
 
 // Renderer renders the diff of one file. Implementations must be safe for

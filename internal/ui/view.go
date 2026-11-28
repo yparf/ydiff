@@ -7,7 +7,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/egorparfenenko/cdiff/internal/tree"
+	"github.com/yparf/compare/internal/tree"
 )
 
 const (

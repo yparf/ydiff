@@ -9,9 +9,9 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/egorparfenenko/cdiff/internal/render"
-	"github.com/egorparfenenko/cdiff/internal/source"
-	"github.com/egorparfenenko/cdiff/internal/tree"
+	"github.com/yparf/compare/internal/render"
+	"github.com/yparf/compare/internal/source"
+	"github.com/yparf/compare/internal/tree"
 )
 
 type stubRenderer struct{}

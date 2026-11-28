@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/egorparfenenko/cdiff/internal/source"
+	"github.com/yparf/compare/internal/source"
 )
 
 // TempDir owns $TMPDIR/cdiff-<pid>. Each render writes its sides into a

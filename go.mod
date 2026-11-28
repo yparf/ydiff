@@ -1,4 +1,4 @@
-module github.com/egorparfenenko/cdiff
+module github.com/yparf/compare
 
 go 1.24.2
 

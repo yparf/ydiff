@@ -3,7 +3,7 @@ package tree
 import (
 	"strings"
 
-	"github.com/egorparfenenko/cdiff/internal/source"
+	"github.com/yparf/compare/internal/source"
 )
 
 // Row is one visible sidebar row.

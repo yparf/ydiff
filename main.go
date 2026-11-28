@@ -12,9 +12,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/egorparfenenko/cdiff/internal/render"
-	"github.com/egorparfenenko/cdiff/internal/source"
-	"github.com/egorparfenenko/cdiff/internal/ui"
+	"github.com/yparf/compare/internal/render"
+	"github.com/yparf/compare/internal/source"
+	"github.com/yparf/compare/internal/ui"
 )
 
 const usage = `usage: cdiff [flags] <dir>:<before>:<after> [<dir>:<before>:<after> ...]

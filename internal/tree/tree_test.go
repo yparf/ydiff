@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egorparfenenko/cdiff/internal/source"
+	"github.com/yparf/compare/internal/source"
 )
 
 func makeWorktree(label string, paths ...string) *source.Worktree {
