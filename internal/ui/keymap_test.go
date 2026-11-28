@@ -55,6 +55,21 @@ func TestResolveKey(t *testing.T) {
 		}
 	})
 
+	t.Run("maps n and N to the next hunk and the next file", func(t *testing.T) {
+		for _, focus := range []Focus{FocusSidebar, FocusDiff} {
+			// Arrange
+			keys := []string{"n", "N"}
+
+			// Act
+			got := resolveSequence(focus, keys...)
+
+			// Assert
+			if got[0] != ActionNextHunk || got[1] != ActionNextFile {
+				t.Fatalf("focus %v: got %v", focus, got)
+			}
+		}
+	})
+
 	t.Run("collapses all on zM", func(t *testing.T) {
 		// Arrange
 		keys := []string{"z", "M"}

@@ -58,7 +58,7 @@ func TestModel(t *testing.T) {
 		typeRunes(m, "zM")
 
 		// Act
-		typeRunes(m, "n")
+		typeRunes(m, "N")
 
 		// Assert
 		n := m.getCursorNode()

@@ -169,8 +169,8 @@ Focus: sidebar (default) or diff pane. The focused pane's header row has an acce
 |-----|--------|
 | `tab` | toggle focus |
 | `ctrl+h` / `ctrl+l` | focus sidebar / diff pane |
-| `n` / `p` | next / previous file (whole tree, collapsed dirs included; expands them) |
-| `]c` / `[c` | next / previous hunk |
+| `n` / `p`, `]c` / `[c` | next / previous hunk |
+| `N` / `P` | next / previous file (whole tree, collapsed dirs included; expands them) |
 | `ctrl+d` / `ctrl+u` | scroll diff by half a page |
 | `ctrl+f` / `ctrl+b` | scroll diff by a full page |
 | `ctrl+e` / `ctrl+y` | scroll diff by one line |
