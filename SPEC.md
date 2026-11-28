@@ -63,7 +63,7 @@ Collection runs for all worktrees in parallel, before the first frame is drawn.
 ```
 ◆ api/main               +40 −12  M
 ├ internal/handler/      +34 −12  M
-│ ├ auth.go ← login.go     +2 −2  R
+│ ├ auth.go                +2 −2  R
 │ ├ token.go                  +8  A
 │ └ user.go              +30 −10  M
 └ generated/ …              +12  M
@@ -79,7 +79,7 @@ Collection runs for all worktrees in parallel, before the first frame is drawn.
 - Directories and the generated group end with `/`; a collapsed one ends with `/ …`. A collapsed repo shows `◇` instead of `◆`.
 - Directories: chains with one child each are collapsed into one node (`a/b/c`). Directories come before files; names sort alphabetically.
 - Every row ends with `+N −M` and a one-column status letter (A green, M yellow, D red, R/T blue). Repo, directory and group rows show the summed `+N −M` and a summed letter: `A` if every file inside was added, `D` if every file was deleted, `M` otherwise. A new worktree therefore shows `A`.
-- File row: name, `← old name` for renames. Binary files show no line counts.
+- File row: name only; a rename shows `R`, and the old name is in the diff pane header. Binary files show no line counts.
 - A missing worktree or one where git failed shows `⚠` in red in the letter column, with no children. Its error is shown in the diff pane while the cursor is on it.
 - Names wider than the sidebar are cut with `…`.
 - Width = 30% of the terminal, clamped to 24–60 columns.

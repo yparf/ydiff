@@ -2,13 +2,11 @@ package ui
 
 import (
 	"fmt"
-	"path"
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/egorparfenenko/cdiff/internal/source"
 	"github.com/egorparfenenko/cdiff/internal/tree"
 )
 
@@ -116,9 +114,6 @@ func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
 	switch n.Kind {
 	case tree.NodeFile:
 		name = n.Name
-		if n.File.Kind == source.KindRenamed {
-			name += " ← " + describeOldName(n.File)
-		}
 	case tree.NodeRepo:
 		prefix = repoIcon + " "
 		if !n.Expanded && len(n.Children) > 0 {
@@ -220,13 +215,6 @@ func buildStatusLetter(n *tree.Node) (string, lipgloss.Style) {
 		return string(status), styleRenamed
 	}
 	return string(status), styleModified
-}
-
-func describeOldName(f *source.ChangedFile) string {
-	if path.Dir(f.OldPath) == path.Dir(f.Path) {
-		return path.Base(f.OldPath)
-	}
-	return f.OldPath
 }
 
 // buildStats returns "+N −M" with zero parts left out. Binary files have
