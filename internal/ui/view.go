@@ -115,9 +115,6 @@ func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
 	switch n.Kind {
 	case tree.NodeFile:
 		prefix = "  "
-		if m.viewed[n.File] {
-			prefix = "✓ "
-		}
 		name = n.Name
 		if n.File.Kind == source.KindRenamed {
 			name += " ← " + describeOldName(n.File)
@@ -222,9 +219,11 @@ func describeOldName(f *source.ChangedFile) string {
 	return f.OldPath
 }
 
+// buildStats returns "+N −M" with zero parts left out. Binary files have
+// no line counts, so they get an empty string.
 func buildStats(n *tree.Node) string {
 	if n.File != nil && n.File.Binary {
-		return "bin"
+		return ""
 	}
 	var parts []string
 	if n.Added > 0 {
@@ -238,7 +237,7 @@ func buildStats(n *tree.Node) string {
 
 func colorStats(n *tree.Node) string {
 	if n.File != nil && n.File.Binary {
-		return "bin"
+		return ""
 	}
 	var parts []string
 	if n.Added > 0 {

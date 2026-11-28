@@ -64,9 +64,9 @@ Collection runs for all worktrees in parallel, before the first frame is drawn.
 ▾ ◆ api/main               +40 −12  M
   ▾ internal/handler       +34 −12  M
       user.go              +30 −10  M
-    ✓ auth.go ← login.go     +2 −2  R
+      auth.go ← login.go     +2 −2  R
       token.go                  +8  A
-  ▸ ~ generated (3)            +12  M
+  ▸ generated (3)              +12  M
 
 ▾ ◆ web/feat-x                +120  A
   ...
@@ -77,7 +77,7 @@ Collection runs for all worktrees in parallel, before the first frame is drawn.
 - Top-level node = `◆` + worktree label. A blank line goes before each repo.
 - Directories: chains with one child each are collapsed into one node (`a/b/c`). Directories come before files; names sort alphabetically.
 - Every row ends with `+N −M` and a one-column status letter (A green, M yellow, D red, R/T blue). Repo, directory and group rows show the summed `+N −M` and a summed letter: `A` if every file inside was added, `D` if every file was deleted, `M` otherwise. A new worktree therefore shows `A`.
-- File row: viewed mark slot (`✓` or blank), name, `← old name` for renames.
+- File row: name, `← old name` for renames. Binary files show no line counts.
 - A missing worktree or one where git failed shows `⚠` in red in the letter column, with no children. Its error is shown in the diff pane while the cursor is on it.
 - Names wider than the sidebar are cut with `…`.
 - Width = 30% of the terminal, clamped to 24–60 columns.
@@ -87,14 +87,14 @@ Collection runs for all worktrees in parallel, before the first frame is drawn.
 
 `.gitignore` is already applied, since ignored files never reach the snapshot trees. Tracked noise comes from the repo's `.gitattributes`:
 
-- `linguist-generated`, `linguist-vendored` or `-diff` → the file goes into a `~ generated (N)` group at the end of its worktree.
+- `linguist-generated`, `linguist-vendored` or `-diff` → the file goes into a `generated (N)` group at the end of its worktree.
 - The group is collapsed by default, and its rows are dimmed.
 - `-diff` files show `diff suppressed by .gitattributes` and are not sent to the renderer.
 
 ### 3.3 Viewed marks
 
 - `v` toggles "viewed" on the current file and moves to the next file that isn't viewed.
-- Viewed files are dimmed and marked `✓` before the name.
+- Viewed files are dimmed.
 - A directory or repo row whose files are all viewed is dimmed too.
 - The sidebar header shows `✓ 3/12`.
 - Marks exist only in memory and are lost when the window closes.

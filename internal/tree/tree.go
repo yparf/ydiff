@@ -56,7 +56,7 @@ func Build(worktrees []*source.Worktree) []*Node {
 
 func buildRepo(wt *source.Worktree) *Node {
 	repo := &Node{Kind: NodeRepo, Name: wt.Label, Worktree: wt, Expanded: true}
-	group := &Node{Kind: NodeGroup, Name: "~ generated", Noise: true, Worktree: wt}
+	group := &Node{Kind: NodeGroup, Name: "generated", Noise: true, Worktree: wt}
 	for _, f := range wt.Files {
 		parent := repo
 		if f.Noise {

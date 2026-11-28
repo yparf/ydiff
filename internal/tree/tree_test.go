@@ -102,7 +102,7 @@ func TestBuild(t *testing.T) {
 			t.Fatalf("got last child %+v, want a collapsed group of 2", group)
 		}
 		got := renderRows(Flatten(roots, ""))
-		want := []string{"r", "  main.go", "  ~ generated"}
+		want := []string{"r", "  main.go", "  generated"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %q, want %q", got, want)
 		}
