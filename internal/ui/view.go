@@ -344,7 +344,7 @@ func (m *Model) viewStatus() string {
 		left = append(left, m.notice)
 	}
 	text := strings.Join(left, "  ")
-	hints := "j/k move  n/p hunk  N/P file  v viewed  e edit  / filter  ? help  q quit"
+	hints := "j/k move  n/p hunk  N/P file  v viewed  e editor  / filter  ? help  q quit"
 	if ansi.StringWidth(text)+2+ansi.StringWidth(hints) <= m.width {
 		text += strings.Repeat(" ", m.width-ansi.StringWidth(text)-ansi.StringWidth(hints)) + hints
 	}
