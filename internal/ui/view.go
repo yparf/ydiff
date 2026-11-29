@@ -12,7 +12,7 @@ import (
 
 const (
 	resetSGR = "\x1b[m"
-	repoIcon = ">"
+	repoIcon = "*"
 	warnIcon = "⚠"
 )
 

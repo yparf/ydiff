@@ -63,20 +63,20 @@ Collection runs for all worktrees in parallel, before the first frame is drawn.
 ### 3.1 Tree
 
 ```
-> api/main               +40 −12  M
+* api/main               +40 −12  M
 ├ internal/handler/      +34 −12  M
 │ ├ auth.go                +2 −2  R
 │ ├ token.go                  +8  A
 │ └ user.go              +30 −10  M
 └ generated/ …              +12  M
 
-> web/feat-x                +120  A
+* web/feat-x                +120  A
 └ …
 
-> web/gone                        ⚠
+* web/gone                        ⚠
 ```
 
-- Top-level node = `>` + worktree label. A blank line goes before each repo.
+- Top-level node = `*` + worktree label. A blank line goes before each repo.
 - Rows below a repo are drawn with compact tree guides (`├ `, `└ `, `│ `), two columns per level, in a dim color.
 - Repo names are bold cyan, directory names cyan, file names in the default color. Directories and the generated group end with `/`; a collapsed one ends with `/ …`. A collapsed repo ends with ` …`.
 - Directories: chains with one child each are collapsed into one node (`a/b/c`). Directories come before files; names sort alphabetically.
