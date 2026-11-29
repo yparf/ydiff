@@ -112,6 +112,35 @@ func TestModel(t *testing.T) {
 		}
 	})
 
+	t.Run("hides the sidebar on enter in the diff pane", func(t *testing.T) {
+		// Arrange
+		m := buildTestModel("a.go")
+		m.Update(tea.KeyMsg{Type: tea.KeyTab})
+
+		// Act
+		m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+
+		// Assert
+		if !m.fullDiff || m.getDiffWidth() != 100 || m.diff.key.Width != 100 {
+			t.Fatalf("got fullDiff=%v width=%d render width=%d", m.fullDiff, m.getDiffWidth(), m.diff.key.Width)
+		}
+	})
+
+	t.Run("shows the hidden sidebar again on tab", func(t *testing.T) {
+		// Arrange
+		m := buildTestModel("a.go")
+		m.Update(tea.KeyMsg{Type: tea.KeyTab})
+		m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+
+		// Act
+		m.Update(tea.KeyMsg{Type: tea.KeyTab})
+
+		// Assert
+		if m.fullDiff || m.focus != FocusSidebar || m.diff.key.Width == 100 {
+			t.Fatalf("got fullDiff=%v focus=%v render width=%d", m.fullDiff, m.focus, m.diff.key.Width)
+		}
+	})
+
 	t.Run("keeps typed text in the filter prompt", func(t *testing.T) {
 		// Arrange
 		m := buildTestModel("api.go", "web.go")

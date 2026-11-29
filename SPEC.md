@@ -199,7 +199,15 @@ Focus: sidebar (default) or diff pane. The focused pane's header row is drawn in
 | `gg` / `G` | top / bottom |
 | `h` / `l` | scroll horizontally by 8 columns |
 | `0` | horizontal offset to 0 |
+| `enter` | hide / show the sidebar; the diff pane takes the full width |
 | `esc` | focus sidebar |
+
+While the sidebar is hidden:
+
+- `tab`, `ctrl+h` and `esc` show it again and focus it.
+- All global keys keep working, and the hidden cursor follows `N`/`P`.
+- The diff is rendered again at the new width; both widths stay in the cache.
+- The diff pane header shows the viewed count (`✓ 3/12`).
 
 ## 6. Open in editor (`e`)
 

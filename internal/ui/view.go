@@ -41,6 +41,9 @@ func (m *Model) View() string {
 		return strings.Join(m.viewHelp(m.width, m.height-1), "\n") + "\n" + m.viewStatus()
 	}
 	sw, dw := m.getSidebarWidth(), m.getDiffWidth()
+	if m.fullDiff {
+		return strings.Join(m.viewDiff(dw, m.height-1), "\n") + "\n" + m.viewStatus()
+	}
 	sidebar := m.viewSidebar(sw, m.height-1)
 	diff := m.viewDiff(dw, m.height-1)
 	border := styleBorder.Render("│")
@@ -326,6 +329,9 @@ func (m *Model) buildDiffHeader(n *tree.Node) string {
 	if m.viewed[f] {
 		parts = append(parts, "✓")
 	}
+	if m.fullDiff {
+		parts = append(parts, fmt.Sprintf("✓ %d/%d", m.countViewed(), len(tree.ListFiles(m.roots))))
+	}
 	return strings.Join(parts, "  ")
 }
 
@@ -347,6 +353,12 @@ func (m *Model) viewStatus() string {
 	}
 	text := strings.Join(left, "  ")
 	hints := "j/k move  n/p hunk  N/P file  v viewed  e editor  / filter  ? help  q quit"
+	switch {
+	case m.fullDiff:
+		hints = "enter sidebar  " + hints
+	case m.focus == FocusDiff:
+		hints = "enter full  " + hints
+	}
 	if ansi.StringWidth(text)+2+ansi.StringWidth(hints) <= m.width {
 		text += strings.Repeat(" ", m.width-ansi.StringWidth(text)-ansi.StringWidth(hints)) + hints
 	}

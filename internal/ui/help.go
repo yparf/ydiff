@@ -42,6 +42,7 @@ var actionHelp = map[Action]string{
 	ActionFoldToggle:       "toggle fold",
 	ActionFoldCloseAll:     "collapse all",
 	ActionFoldOpenAll:      "open all",
+	ActionToggleSidebar:    "hide or show sidebar (full-width diff)",
 	ActionScrollTop:        "top",
 	ActionScrollBottom:     "bottom",
 	ActionScrollLeft:       "scroll left 8 columns",

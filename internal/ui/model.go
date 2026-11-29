@@ -65,6 +65,7 @@ type Model struct {
 	filter      string
 	filtering   bool
 	showHelp    bool
+	fullDiff    bool // sidebar hidden, diff pane at full width
 	helpTop     int
 
 	diff diffState
@@ -211,8 +212,15 @@ func (m *Model) runAction(a Action) tea.Cmd {
 		return tea.Quit
 	case ActionToggleFocus:
 		m.focus = 1 - m.focus
+		if m.focus == FocusSidebar {
+			return m.showSidebar()
+		}
 	case ActionFocusSidebar:
 		m.focus = FocusSidebar
+		return m.showSidebar()
+	case ActionToggleSidebar:
+		m.fullDiff = !m.fullDiff
+		return m.reloadDiff()
 	case ActionFocusDiff:
 		m.focus = FocusDiff
 	case ActionFilter:
@@ -506,11 +514,27 @@ func (m *Model) countViewed() int {
 // Diff pane.
 
 func (m *Model) getSidebarWidth() int {
+	if m.fullDiff {
+		return 0
+	}
 	return max(minSidebar, min(maxSidebar, m.width*sidebarPct/100))
 }
 
 func (m *Model) getDiffWidth() int {
+	if m.fullDiff {
+		return max(1, m.width)
+	}
 	return max(1, m.width-m.getSidebarWidth()-1)
+}
+
+// showSidebar brings back a hidden sidebar and renders the diff again at
+// the narrower width.
+func (m *Model) showSidebar() tea.Cmd {
+	if !m.fullDiff {
+		return nil
+	}
+	m.fullDiff = false
+	return m.reloadDiff()
 }
 
 func (m *Model) getBodyHeight() int {

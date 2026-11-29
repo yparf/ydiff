@@ -47,6 +47,7 @@ const (
 	ActionFoldCloseAll
 	ActionFoldOpenAll
 
+	ActionToggleSidebar
 	ActionScrollTop
 	ActionScrollBottom
 	ActionScrollLeft
@@ -109,6 +110,7 @@ var diffKeys = map[string]Action{
 	"l":     ActionScrollRight,
 	"right": ActionScrollRight,
 	"0":     ActionScrollHome,
+	"enter": ActionToggleSidebar,
 	"esc":   ActionFocusSidebar,
 }
 
