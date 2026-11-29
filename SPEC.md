@@ -169,7 +169,7 @@ Focus: sidebar (default) or diff pane. The focused pane's header row is drawn in
 |-----|--------|
 | `tab` | toggle focus |
 | `ctrl+h` / `ctrl+l` | focus sidebar / diff pane |
-| `n` / `p`, `]c` / `[c` | next / previous hunk |
+| `n` / `p`, `]c` / `[c` | next / previous hunk, scrolled to the top of the pane (also the last one) |
 | `N` / `P` | next / previous file (whole tree, collapsed dirs included; expands them) |
 | `ctrl+d` / `ctrl+u` | scroll diff by half a page |
 | `ctrl+f` / `ctrl+b` | scroll diff by a full page |

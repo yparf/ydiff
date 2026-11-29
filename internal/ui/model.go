@@ -597,8 +597,11 @@ func (m *Model) setDiffLines(lines []string, err error) {
 	m.scrollDiffX(0)
 }
 
+// scrollDiff moves the diff view by delta lines. The view normally stops
+// when the last line reaches the bottom, but a hunk jump may put a hunk near
+// the end at the top. From there it can still scroll up, but not further down.
 func (m *Model) scrollDiff(delta int) {
-	maxY := max(0, len(m.diff.lines)-m.getBodyHeight())
+	maxY := max(0, len(m.diff.lines)-m.getBodyHeight(), min(m.diff.y, len(m.diff.lines)-1))
 	m.diff.y = max(0, min(m.diff.y+delta, maxY))
 }
 

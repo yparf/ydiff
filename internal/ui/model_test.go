@@ -187,4 +187,22 @@ func TestModel(t *testing.T) {
 			t.Fatalf("got y=%d, want 4", m.diff.y)
 		}
 	})
+
+	t.Run("puts the last hunk at the top even near the end", func(t *testing.T) {
+		// Arrange
+		m := buildTestModel("a.go")
+		m.Update(tea.WindowSizeMsg{Width: 100, Height: 6})
+		m.Update(renderedMsg{key: m.diff.key, lines: []string{"@@ one", "a", "b", "c", "@@ two", "d"}})
+
+		// Act
+		typeRunes(m, "n")
+		m.Update(tea.KeyMsg{Type: tea.KeyCtrlE})
+		afterDown := m.diff.y
+		m.Update(tea.KeyMsg{Type: tea.KeyCtrlY})
+
+		// Assert
+		if afterDown != 4 || m.diff.y != 3 {
+			t.Fatalf("got y=%d and %d, want 4 and 3 after ctrl+e and ctrl+y", afterDown, m.diff.y)
+		}
+	})
 }
