@@ -11,9 +11,9 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/yparf/ycompare/internal/render"
-	"github.com/yparf/ycompare/internal/source"
-	"github.com/yparf/ycompare/internal/tree"
+	"github.com/yparf/ydiff/internal/render"
+	"github.com/yparf/ydiff/internal/source"
+	"github.com/yparf/ydiff/internal/tree"
 )
 
 type fixture struct {

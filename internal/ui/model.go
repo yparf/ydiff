@@ -9,9 +9,9 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/yparf/ycompare/internal/render"
-	"github.com/yparf/ycompare/internal/source"
-	"github.com/yparf/ycompare/internal/tree"
+	"github.com/yparf/ydiff/internal/render"
+	"github.com/yparf/ydiff/internal/source"
+	"github.com/yparf/ydiff/internal/tree"
 )
 
 const (
@@ -98,7 +98,7 @@ func NewModel(worktrees []*source.Worktree, svc *render.Service, ignoreSpace boo
 }
 
 func (m *Model) Init() tea.Cmd {
-	return tea.SetWindowTitle("ycompare")
+	return tea.SetWindowTitle("ydiff")
 }
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {

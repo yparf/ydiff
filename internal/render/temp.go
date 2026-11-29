@@ -9,10 +9,10 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/yparf/ycompare/internal/source"
+	"github.com/yparf/ydiff/internal/source"
 )
 
-// TempDir owns $TMPDIR/ycompare-<pid>. Each render writes its sides into a
+// TempDir owns $TMPDIR/ydiff-<pid>. Each render writes its sides into a
 // fresh subdirectory so that concurrent renders never collide.
 type TempDir struct {
 	root string
@@ -20,7 +20,7 @@ type TempDir struct {
 }
 
 func NewTempDir() *TempDir {
-	return &TempDir{root: filepath.Join(os.TempDir(), "ycompare-"+strconv.Itoa(os.Getpid()))}
+	return &TempDir{root: filepath.Join(os.TempDir(), "ydiff-"+strconv.Itoa(os.Getpid()))}
 }
 
 // Remove deletes the whole temp dir. Call it on exit.
