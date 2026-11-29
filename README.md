@@ -2,16 +2,12 @@
 
 ![screenshot](./screenshot.png)
 
-If your repositories are structured as `<organization>/<repository>/<worktree>`, you might run your agent in `<organization>/` so it can work across many repositories simultaneously. But then it's painful to track the changes, because you have to go into each repo and run `git diff`.
+Running your agent across many repos? Reviewing its changes means running `git diff` in each one.
 
-This tool collects all changes into a single view. You pass `[<repo>:<before>:<after> ...]`, and it runs `git diff` inside each repo and renders the results with a sidebar.
+ycompare puts every change in a single view. Pass `[<repo>:<before>:<after> ...]` and it runs `git diff` in each repo and shows the results with a sidebar.
 
-It's designed to be opened by the agent at the end of its turn. To set that up, you need a pre-prompt hook and a stop hook. The first takes a snapshot of your repositories via git. The second compares against that snapshot and invokes ycompare, so you can see what changed since the last prompt.
+Best used as an end-of-turn hook: snapshot your repos before the prompt, then let a stop hook run ycompare to show what changed.
 
-Navigation is nvim-like. Press `?` inside the app to see all keybindings.
+Navigation is nvim-like. Press `?` for keybindings.
 
-To install:
-
-```sh
-go install github.com/yparf/ycompare@latest
-```
+Install: `go install github.com/yparf/ycompare@latest`
