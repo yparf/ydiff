@@ -11,10 +11,9 @@ import (
 )
 
 const (
-	resetSGR          = "\x1b[m"
-	repoIcon          = "◆"
-	repoCollapsedIcon = "◇"
-	warnIcon          = "⚠"
+	resetSGR = "\x1b[m"
+	repoIcon = ">"
+	warnIcon = "⚠"
 )
 
 var (
@@ -23,6 +22,7 @@ var (
 	styleDeleted  = lipgloss.NewStyle().Foreground(lipgloss.Color("1"))
 	styleRenamed  = lipgloss.NewStyle().Foreground(lipgloss.Color("4"))
 	styleDir      = lipgloss.NewStyle().Foreground(lipgloss.Color("6"))
+	styleRepo     = styleDir.Bold(true)
 	styleDim      = lipgloss.NewStyle().Faint(true)
 	styleError    = lipgloss.NewStyle().Foreground(lipgloss.Color("1"))
 	styleHeader   = lipgloss.NewStyle().Bold(true)
@@ -117,12 +117,12 @@ func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
 		name = n.Name
 	case tree.NodeRepo:
 		prefix = repoIcon + " "
-		if !n.Expanded && len(n.Children) > 0 {
-			prefix = repoCollapsedIcon + " "
-		}
 		name = n.Name
 		if !isBrokenRepo(n) && len(n.Children) == 0 {
 			name += " (no changes)"
+		}
+		if !n.Expanded && len(n.Children) > 0 && m.filter == "" {
+			name += " …"
 		}
 	default:
 		name = n.Name + "/"
@@ -157,12 +157,11 @@ func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
 
 	var b strings.Builder
 	b.WriteString(styleBorder.Render(indent))
-	b.WriteString(prefix)
 	switch {
 	case n.Kind == tree.NodeRepo && isBrokenRepo(n):
-		b.WriteString(styleError.Render(name))
+		b.WriteString(styleError.Render(prefix + name))
 	case n.Kind == tree.NodeRepo:
-		b.WriteString(styleHeader.Render(name))
+		b.WriteString(styleRepo.Render(prefix + name))
 	case n.IsContainer():
 		b.WriteString(styleDir.Render(name))
 	default:
