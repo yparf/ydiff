@@ -98,7 +98,7 @@ func NewModel(worktrees []*source.Worktree, svc *render.Service, ignoreSpace boo
 }
 
 func (m *Model) Init() tea.Cmd {
-	return nil
+	return tea.SetWindowTitle("ycompare")
 }
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {

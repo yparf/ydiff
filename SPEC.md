@@ -216,11 +216,15 @@ While the sidebar is hidden:
 - Deleted file: the status bar shows `file deleted`.
 - It opens the current working-tree file, not the `after` snapshot.
 
-## 7. Status bar
+## 7. Window title
+
+The terminal window title is set to `ycompare` on start. The shell sets its own title again after exit.
+
+## 8. Status bar
 
 `<filter> <pending keys> <notice>`, with short key hints on the right side when space allows. The filter prompt replaces the whole bar.
 
-## 8. Code layout
+## 9. Code layout
 
 ```
 main.go              arg parsing, renderer selection, program start
@@ -230,7 +234,7 @@ internal/render/     Renderer interface, template renderer, built-ins, temp file
 internal/ui/         bubbletea model, keymap, sidebar view, diff view, status bar
 ```
 
-## 9. Tests
+## 10. Tests
 
 - **Unit:**
   - parsing `--raw`, `--numstat` and `check-attr` output (including `-z` edge cases: spaces and newlines in paths, renames);
@@ -241,6 +245,6 @@ internal/ui/         bubbletea model, keymap, sidebar view, diff view, status ba
 - **Integration:** a temp git repo with fixtures for each change kind in §2, checking the tree that is built and the git renderer's output.
 - Tests follow the `go-test-conventions` skill.
 
-## 10. Out of scope (iteration 1)
+## 11. Out of scope (iteration 1)
 
 Config file, switching between engine presets, themes, reverting files, feedback to Claude, saved viewed marks, a native side-by-side renderer, copy detection (`-C`).
