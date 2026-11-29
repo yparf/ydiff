@@ -161,7 +161,7 @@ Template renderer, configured by `--renderer`:
 
 ## 5. Keys
 
-Focus: sidebar (default) or diff pane. The focused pane's header row has an accent background.
+Focus: sidebar (default) or diff pane. The focused pane's header row is drawn in reverse video, like the status bar.
 
 ### Global
 

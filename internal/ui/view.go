@@ -25,7 +25,7 @@ var (
 	styleDim      = lipgloss.NewStyle().Faint(true)
 	styleError    = lipgloss.NewStyle().Foreground(lipgloss.Color("1"))
 	styleHeader   = lipgloss.NewStyle().Bold(true)
-	styleFocused  = lipgloss.NewStyle().Bold(true).Background(lipgloss.Color("4")).Foreground(lipgloss.Color("15"))
+	styleFocused  = lipgloss.NewStyle().Bold(true).Reverse(true)
 	styleBorder   = lipgloss.NewStyle().Foreground(lipgloss.Color("8"))
 	styleCursor   = lipgloss.NewStyle().Reverse(true)
 	styleCursorBg = lipgloss.NewStyle().Background(lipgloss.Color("237"))
