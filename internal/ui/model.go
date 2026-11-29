@@ -267,6 +267,12 @@ func (m *Model) runAction(a Action) tea.Cmd {
 		return m.collapseOrParent()
 	case ActionExpandOrEnter:
 		return m.expandOrEnter()
+	case ActionToggleOrEnter:
+		if n := m.getCursorNode(); n != nil && n.Kind == tree.NodeFile {
+			m.focus = FocusDiff
+			return nil
+		}
+		return m.setFold(func(expanded bool) bool { return !expanded })
 	case ActionFoldClose:
 		return m.setFold(func(bool) bool { return false })
 	case ActionFoldOpen:

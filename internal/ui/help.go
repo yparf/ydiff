@@ -36,6 +36,7 @@ var actionHelp = map[Action]string{
 	ActionCursorLast:       "last row",
 	ActionCollapseOrParent: "collapse dir, or go to parent",
 	ActionExpandOrEnter:    "expand dir; on a file, focus diff",
+	ActionToggleOrEnter:    "toggle dir; on a file, focus diff",
 	ActionFoldClose:        "collapse",
 	ActionFoldOpen:         "open",
 	ActionFoldToggle:       "toggle fold",

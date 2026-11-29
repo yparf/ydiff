@@ -187,7 +187,7 @@ Focus: sidebar (default) or diff pane. The focused pane's header row is drawn in
 | `gg` / `G` | first / last row |
 | `h` | collapse dir, or go to parent |
 | `l` | expand dir; on a file, focus diff pane |
-| `enter` | same as `l` |
+| `enter` | toggle dir or repo; on a file, focus diff pane |
 | `zc` / `zo` / `za` | collapse / open / toggle |
 | `zM` / `zR` | collapse all / open all |
 

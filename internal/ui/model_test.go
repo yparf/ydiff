@@ -81,6 +81,37 @@ func TestModel(t *testing.T) {
 		}
 	})
 
+	t.Run("toggles a directory on enter", func(t *testing.T) {
+		// Arrange
+		m := buildTestModel("d/a.go", "d/b.go")
+		m.cursor = 1
+		dir := m.getCursorNode()
+
+		// Act
+		m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+		collapsed := !dir.Expanded
+		m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+
+		// Assert
+		if dir.Kind != tree.NodeDir || !collapsed || !dir.Expanded {
+			t.Fatalf("got kind %v, collapsed %v, expanded again %v", dir.Kind, collapsed, dir.Expanded)
+		}
+	})
+
+	t.Run("focuses the diff pane on enter on a file", func(t *testing.T) {
+		// Arrange
+		m := buildTestModel("a.go")
+		m.cursor = 1
+
+		// Act
+		m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+
+		// Assert
+		if m.focus != FocusDiff {
+			t.Fatalf("got focus %v, want diff pane", m.focus)
+		}
+	})
+
 	t.Run("keeps typed text in the filter prompt", func(t *testing.T) {
 		// Arrange
 		m := buildTestModel("api.go", "web.go")

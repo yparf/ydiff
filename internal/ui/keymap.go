@@ -40,6 +40,7 @@ const (
 	ActionCursorLast
 	ActionCollapseOrParent
 	ActionExpandOrEnter
+	ActionToggleOrEnter
 	ActionFoldClose
 	ActionFoldOpen
 	ActionFoldToggle
@@ -88,7 +89,7 @@ var sidebarKeys = map[string]Action{
 	"left":  ActionCollapseOrParent,
 	"l":     ActionExpandOrEnter,
 	"right": ActionExpandOrEnter,
-	"enter": ActionExpandOrEnter,
+	"enter": ActionToggleOrEnter,
 	"z c":   ActionFoldClose,
 	"z o":   ActionFoldOpen,
 	"z a":   ActionFoldToggle,
