@@ -22,6 +22,7 @@ var (
 	styleModified = lipgloss.NewStyle().Foreground(lipgloss.Color("3"))
 	styleDeleted  = lipgloss.NewStyle().Foreground(lipgloss.Color("1"))
 	styleRenamed  = lipgloss.NewStyle().Foreground(lipgloss.Color("4"))
+	styleDir      = lipgloss.NewStyle().Foreground(lipgloss.Color("6"))
 	styleDim      = lipgloss.NewStyle().Faint(true)
 	styleError    = lipgloss.NewStyle().Foreground(lipgloss.Color("1"))
 	styleHeader   = lipgloss.NewStyle().Bold(true)
@@ -162,6 +163,8 @@ func (m *Model) viewRow(r tree.Row, width int, selected bool) string {
 		b.WriteString(styleError.Render(name))
 	case n.Kind == tree.NodeRepo:
 		b.WriteString(styleHeader.Render(name))
+	case n.IsContainer():
+		b.WriteString(styleDir.Render(name))
 	default:
 		b.WriteString(name)
 	}
